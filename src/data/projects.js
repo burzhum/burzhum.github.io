@@ -1,6 +1,20 @@
 export const projects = {
   publicTrack: [
     {
+      name: 'Kestrel',
+      tag: 'LIVE · SAAS PRODUCT',
+      desc: 'Company IT teams lose track of equipment in spreadsheets. Built a subscription product that keeps every asset, maintenance round and loan in one place: technicians finish jobs on their phone with photos and signatures, managers approve, and the PDF report writes itself. Each customer’s data sits in its own separate database.',
+      stack: ['React', 'Express', 'SQLite', 'PDFKit'],
+      links: [{ label: 'kestrel.kodira-works.com', href: 'https://kestrel.kodira-works.com' }],
+    },
+    {
+      name: 'KilatOS',
+      tag: 'LIVE DEMO · PRODUCT CONCEPT',
+      desc: 'Mobile car-wash operators run on WhatsApp and guesswork. Designed one platform for the whole business: a customer app to book, subscribe and track the washer en route, a rugged field app for technicians with photos and signatures, and an admin console with live dispatch, subscriptions and revenue. All three are connected in the demo: book as a customer, dispatch as admin, run the job as the technician and watch it update live. No login.',
+      stack: ['React', 'Vite', 'AI-assisted build'],
+      links: [{ label: 'live demo', href: 'https://kodira-works.com/kilatos/' }],
+    },
+    {
       name: 'GrottoMud — “Alternate Reality”',
       tag: 'LIVE · C · 64-BIT PORT',
       desc: 'The online text game I played in 1998, dead for two decades, brought back to life. Fixed ~25 old bugs, modernised the whole codebase for today’s 64-bit servers without losing a single room of the original world, and put it back online for players.',
@@ -45,27 +59,6 @@ export const projects = {
       stack: ['Node', 'Canvas', 'Server-Sent Events'],
       private: true,
     },
-    {
-      name: 'KilatOS',
-      tag: 'LIVE DEMO · PRODUCT CONCEPT',
-      desc: 'Mobile car-wash operators run on WhatsApp and guesswork. Designed one platform for the whole business: a customer app to book, subscribe and track the washer en route, a rugged field app for technicians with photos and signatures, and an admin console with live dispatch, subscriptions and revenue. All three are connected in the demo: book as a customer, dispatch as admin, run the job as the technician and watch it update live. No login.',
-      stack: ['React', 'Vite', 'AI-assisted build'],
-      links: [{ label: 'live demo', href: 'https://kodira-works.com/kilatos/' }],
-    },
-    {
-      name: 'Kestrel',
-      tag: 'LIVE · SAAS PRODUCT',
-      desc: 'Company IT teams lose track of equipment in spreadsheets. Built a subscription product that keeps every asset, maintenance round and loan in one place: technicians finish jobs on their phone with photos and signatures, managers approve, and the PDF report writes itself. Each customer’s data sits in its own separate database.',
-      stack: ['React', 'Express', 'SQLite', 'PDFKit'],
-      links: [{ label: 'kestrel.kodira-works.com', href: 'https://kestrel.kodira-works.com' }],
-    },
-    {
-      name: 'Kodira Works',
-      tag: 'LIVE · FAMILY BUSINESS',
-      desc: 'The home of our family IT and bookkeeping business. The public site is a 3D journey you scroll through, and behind it sits a private back office I built to run the business: quotations, invoices, subscriptions and renewals in one place.',
-      stack: ['three.js', 'Vite', 'React', 'Express', 'SQLite'],
-      links: [{ label: 'kodira-works.com', href: 'https://kodira-works.com' }],
-    },
   ],
   clientTrack: [
     {
@@ -81,6 +74,13 @@ export const projects = {
       desc: 'A software and ICT supplier had its whole catalogue squeezed into one page. Rebuilt it as a full site with a 3D home page that flies visitors through the company’s world, a page for each of 36 products, and an enquiry form that opens straight in WhatsApp.',
       stack: ['Astro', 'three.js'],
       links: [{ label: 'zienztech.com', href: 'https://zienztech.com' }],
+    },
+    {
+      name: 'Kodira Works',
+      tag: 'LIVE · CLIENT SITE',
+      desc: 'A new IT and bookkeeping business needed a front door and a back office. Built both: a public site that is a 3D journey you scroll through, and behind it a private portal that runs quotations, invoices, subscriptions and renewals in one place.',
+      stack: ['three.js', 'Vite', 'React', 'Express', 'SQLite'],
+      links: [{ label: 'kodira-works.com', href: 'https://kodira-works.com' }],
     },
   ],
   enterpriseTrack: [

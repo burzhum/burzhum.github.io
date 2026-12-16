@@ -2,8 +2,8 @@ import { profile } from '../src/data/profile'
 import { projects } from '../src/data/projects'
 
 test('21 apps total, GODM0D3 excluded', () => {
-  expect(projects.publicTrack).toHaveLength(9)
-  expect(projects.clientTrack).toHaveLength(2)
+  expect(projects.publicTrack).toHaveLength(8)
+  expect(projects.clientTrack).toHaveLength(3)
   expect(projects.enterpriseTrack).toHaveLength(10)
   const total =
     projects.publicTrack.length + projects.clientTrack.length + projects.enterpriseTrack.length
