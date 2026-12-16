@@ -48,7 +48,7 @@ export default function Cursor() {
         style={{
           x: gx, y: gy, width: 480, height: 480, translateX: '-50%', translateY: '-50%',
           background: 'radial-gradient(circle, var(--accent) 0%, transparent 60%)',
-          opacity: 0.1, filter: 'blur(40px)', mixBlendMode: 'screen',
+          opacity: 0.1,
         }}
       />
       <motion.div
