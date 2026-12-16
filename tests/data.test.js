@@ -1,13 +1,13 @@
 import { profile } from '../src/data/profile'
 import { projects } from '../src/data/projects'
 
-test('18 apps total, GODM0D3 excluded', () => {
-  expect(projects.publicTrack).toHaveLength(7)
-  expect(projects.clientTrack).toHaveLength(1)
+test('21 apps total, GODM0D3 excluded', () => {
+  expect(projects.publicTrack).toHaveLength(9)
+  expect(projects.clientTrack).toHaveLength(2)
   expect(projects.enterpriseTrack).toHaveLength(10)
   const total =
     projects.publicTrack.length + projects.clientTrack.length + projects.enterpriseTrack.length
-  expect(total).toBe(18)
+  expect(total).toBe(21)
   expect(JSON.stringify(projects).toLowerCase()).not.toContain('godm')
 })
 

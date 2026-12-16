@@ -33,10 +33,10 @@ export const projects = {
     },
     {
       name: 'Village Community Platform',
-      tag: 'PRIVATE · SIDE PROJECT',
-      desc: 'A village community was scattered across a dozen chat groups. Built one platform for announcements, a residents directory and events, so the whole kampung has one place to look.',
-      stack: ['Express', 'PostgreSQL'],
-      private: true,
+      tag: 'LIVE · COMMUNITY PLATFORM',
+      desc: 'A village community was scattered across a dozen chat groups. Built one platform for announcements, a residents directory, complaints, hall bookings, aid and local jobs, so the whole kampung has one place to look.',
+      stack: ['Express', 'PostgreSQL', 'Vite'],
+      links: [{ label: 'zienztech.com/kampungku', href: 'https://zienztech.com/kampungku/' }],
     },
     {
       name: 'AI Office',
@@ -52,6 +52,20 @@ export const projects = {
       stack: ['React', 'Vite', 'AI-assisted build'],
       links: [{ label: 'live demo', href: 'https://kodira-works.com/kilatos/' }],
     },
+    {
+      name: 'Kestrel',
+      tag: 'LIVE · SAAS PRODUCT',
+      desc: 'Company IT teams lose track of equipment in spreadsheets. Built a subscription product that keeps every asset, maintenance round and loan in one place: technicians finish jobs on their phone with photos and signatures, managers approve, and the PDF report writes itself. Each customer’s data sits in its own separate database.',
+      stack: ['React', 'Express', 'SQLite', 'PDFKit'],
+      links: [{ label: 'kestrel.kodira-works.com', href: 'https://kestrel.kodira-works.com' }],
+    },
+    {
+      name: 'Kodira Works',
+      tag: 'LIVE · FAMILY BUSINESS',
+      desc: 'The home of our family IT and bookkeeping business. The public site is a 3D journey you scroll through, and behind it sits a private back office I built to run the business: quotations, invoices, subscriptions and renewals in one place.',
+      stack: ['three.js', 'Vite', 'React', 'Express', 'SQLite'],
+      links: [{ label: 'kodira-works.com', href: 'https://kodira-works.com' }],
+    },
   ],
   clientTrack: [
     {
@@ -60,6 +74,13 @@ export const projects = {
       desc: 'An industrial-automation firm was stuck on an ageing WordPress site that undersold its robotics and control-systems work. Rebuilt it as a bold, interactive site with a robot arm that follows your cursor and motion throughout, and cut it over live on their own domain.',
       stack: ['React', 'Vite', 'Framer Motion', 'Tailwind'],
       links: [{ label: 'ariesgroups.com', href: 'https://www.ariesgroups.com' }],
+    },
+    {
+      name: 'Zienz Tech',
+      tag: 'LIVE · CLIENT SITE',
+      desc: 'A software and ICT supplier had its whole catalogue squeezed into one page. Rebuilt it as a full site with a 3D home page that flies visitors through the company’s world, a page for each of 36 products, and an enquiry form that opens straight in WhatsApp.',
+      stack: ['Astro', 'three.js'],
+      links: [{ label: 'zienztech.com', href: 'https://zienztech.com' }],
     },
   ],
   enterpriseTrack: [

@@ -6,7 +6,7 @@ export const BOOT_LINES = [
   'MEM ....................... 20+ years, ECC',
   'SLA target ................ 99.90% [LOCKED]',
   'mounting /career .......... ok',
-  'mounting /projects ........ 18 apps found',
+  'mounting /projects ........ 21 apps found',
   'starting ai-agents.service  [ACTIVE]',
   'boot: OK — welcome.',
 ]

@@ -44,7 +44,7 @@ Never weaken, skip, or edit either gate. Never add the client's name, its locati
 - Cards are for recruiters: lead with the outcome, not the mechanics. Stack chips may keep tech names.
 - No adoption or impact metrics that depend on the client's usage (e.g. "alerts cut from X to Y").
 - Tracks in `src/data/projects.js`: `publicTrack` (personal; `private: true` renders "private · demo on request"), `clientTrack` (named only with client consent), `enterpriseTrack` (always anonymised).
-- **App count appears in many places.** When adding or removing a card, grep for the current count and update every hit: `boot.js`, `terminal.js`, `incidents.js`, `profile.js`, the `Projects.jsx` section title, `index.html` meta + `og:description`, `tests/projects.test.jsx` (card count) and `tests/data.test.js` (per-track + total). Current total: 18 (7 + 1 + 10).
+- **App count appears in many places.** When adding or removing a card, grep for the current count and update every hit: `boot.js`, `terminal.js`, `incidents.js`, `profile.js`, the `Projects.jsx` section title, `index.html` meta + `og:description`, `tests/projects.test.jsx` (card count) and `tests/data.test.js` (per-track + total). Current total: 21 (9 + 2 + 10).
 - Career years: "20+" (started 2006). `18+ TB` lines are storage, not years.
 - Do not showcase anything not live (no vaporware).
 - Use the typographic apostrophe ’ inside single-quoted JS strings, as the data files already do.
