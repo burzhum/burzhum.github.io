@@ -17,10 +17,10 @@ export default function BootLoader() {
     if (!show) return
     let cur = 0
     const tick = () => {
-      cur += Math.max(1, Math.round((100 - cur) * 0.08))
-      if (cur >= 100) { cur = 100; setPct(100); rafish.current = window.setTimeout(finish, 480); return }
+      cur += Math.max(1, Math.round((100 - cur) * 0.12))
+      if (cur >= 100) { cur = 100; setPct(100); rafish.current = window.setTimeout(finish, 150); return }
       setPct(cur)
-      rafish.current = window.setTimeout(tick, 60)
+      rafish.current = window.setTimeout(tick, 20)
     }
     rafish.current = window.setTimeout(tick, 120)
     return () => clearTimeout(rafish.current)
@@ -45,7 +45,7 @@ export default function BootLoader() {
       {show && (
         <motion.div
           exit={{ opacity: 0, filter: 'blur(6px)' }}
-          transition={{ duration: 0.5 }}
+          transition={{ duration: 0.3 }}
           className="fixed inset-0 z-50 bg-bg grid-bg cursor-pointer flex flex-col p-6 md:p-8 font-mono"
           aria-label="Boot sequence — click to skip"
         >

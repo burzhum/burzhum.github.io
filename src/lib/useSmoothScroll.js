@@ -6,7 +6,7 @@ import Lenis from 'lenis'
 export function useSmoothScroll() {
   useEffect(() => {
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
-    const lenis = new Lenis({ duration: 1.1, smoothWheel: true, lerp: 0.09 })
+    const lenis = new Lenis({ duration: 0.6, smoothWheel: true })
     let raf = 0
     const loop = t => { lenis.raf(t); raf = requestAnimationFrame(loop) }
     raf = requestAnimationFrame(loop)
