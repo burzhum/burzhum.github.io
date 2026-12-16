@@ -21,7 +21,6 @@ export const projects = {
       stack: ['C', 'CircleMUD', 'systemd hardening', 'gdb'],
       links: [
         { label: 'play: telnet 103.233.0.154 4000', href: 'telnet://103.233.0.154:4000' },
-        { label: 'hiddengrotto.org', href: 'https://www.hiddengrotto.org' },
       ],
     },
     {
@@ -36,7 +35,7 @@ export const projects = {
       tag: 'LIVE · STATIC',
       desc: 'The game’s home page and lore site, on its own domain with HTTPS, linked straight from the in-game welcome screen.',
       stack: ['nginx', 'static HTML/CSS'],
-      links: [{ label: 'visit site', href: 'https://www.hiddengrotto.org' }],
+      links: [{ label: 'hiddengrotto.org', href: 'https://www.hiddengrotto.org' }],
     },
     {
       name: 'Quran Reading Tracker',
