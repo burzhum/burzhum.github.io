@@ -60,4 +60,7 @@ Never weaken, skip, or edit either gate. Never add the client's name, its locati
 - Verify thin outlines with a clipped 2x screenshot of the element, not a full-page shot.
 - Headless verification: background tabs throttle rAF to 1 tick/s; bring the tab to front.
 
+- Never put `overflow-x-hidden` on `<main>`: it forces `overflow-y: auto` and grows a second scrollbar. Use `overflow-x-clip`.
+- After every deploy run `node scripts/qa-live.mjs`: both widths, both themes, motion on and reduced, every card and link. Must end `ALL PASS`.
+
 Past debugging notes: `learnings/`.

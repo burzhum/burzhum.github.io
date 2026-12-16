@@ -33,17 +33,17 @@ export default function Home() {
       <BootLoader />
       <Nav />
       <StatusBar />
-      <main className="max-w-5xl mx-auto px-5 pt-24 pb-16 space-y-32 overflow-x-hidden">
+      <main className="max-w-5xl mx-auto px-5 pt-24 pb-16 space-y-32 overflow-x-clip">
         <Hero />
         <About />
         <Experience />
       </main>
-      <main className="max-w-5xl mx-auto px-5 pt-8 space-y-32 overflow-x-hidden">
+      <main className="max-w-5xl mx-auto px-5 pt-8 space-y-32 overflow-x-clip">
         <Thesis />
         <Projects />
       </main>
       <FieldNote />
-      <main className="max-w-5xl mx-auto px-5 pt-8 pb-0 space-y-32 overflow-x-hidden">
+      <main className="max-w-5xl mx-auto px-5 pt-8 pb-0 space-y-32 overflow-x-clip">
         <Noc />
         <Skills />
         <Contact />
