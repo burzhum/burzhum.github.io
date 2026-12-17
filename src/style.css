@@ -76,7 +76,7 @@ a { color: inherit; }
 #ops-log .bad { color: #ffd0c2; font-weight: 560; }
 .lamp { width: 10px; height: 10px; margin-right: 8px; border-radius: 50%; background: #7fd694; }
 [data-state='outage'] .lamp { background: #ff6b4a; box-shadow: 0 0 0 5px #ff6b4a44; }
-#hold { border-radius: 99px; height: 44px; font-weight: 600; background: linear-gradient(90deg, #ffab7d calc(var(--p, 0) * 100%), #fffaf2 0); color: #221b15; touch-action: none; user-select: none; -webkit-user-select: none; }
+#hold { border-radius: 99px; height: 44px; font-weight: 600; background: linear-gradient(90deg, #ffab7d calc(var(--p, 0) * 100%), #fffaf2 0); color: #221b15; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 #hold[hidden] { display: none; }
 .quiet { justify-self: start; text-align: left; }
 .note { font-size: 13px; color: var(--gsoft); }

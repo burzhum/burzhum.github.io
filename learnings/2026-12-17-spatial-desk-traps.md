@@ -10,3 +10,5 @@ Problem: HTML windows floating in a projected 3D room looked right, but taps fel
 Rule: turn off one thing at a time and measure before fixing, and look at the screenshots even when every check passes.
 
 5. **Speed test failing after an unrelated change.** Cause: a video playing in another browser shared the graphics chip. Fix: build the last passing commit in a second folder, alternate both versions, and read `\GPU Engine` counters. If the old version is slow too, it is the machine.
+
+6. **Press-and-hold worked in tests, failed on a real phone.** Likely cause, reproduced with a simulated cancel: on a long press the phone takes the touch for its own menu or text selection and sends `pointercancel`, which the code treated as letting go. Chrome also ignores `preventDefault` on a `touchstart` listener attached to an element placed in 3D (`cancelable` is false); attach it to a flat ancestor. The test missed it because it pressed with a mouse on the phone sizes. Rule: test phone sizes with touch events, including a `touchCancel` halfway.

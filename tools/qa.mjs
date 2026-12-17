@@ -28,10 +28,16 @@ for (const [name, o] of Object.entries({ desktop: { width: 1366, height: 680 }, 
     if (!phone) { await key(p, 'Escape', 'Escape'); await settle(p); ok(`${t}: Esc returns to the desk`, (await state(p)).focused === null) }
     const sh = await spot(p, '#shift'); await p.click(sh.x, sh.y); await settle(p); writeFileSync(`${OUT}/${t}-night.png`, await p.shot())
     await p.ev(`window.__room.focus('ops')`); await settle(p); writeFileSync(`${OUT}/${t}-outage.png`, await p.shot()); const h = await spot(p, '#hold')
-    const st = () => p.ev(`document.querySelector('[data-win=ops]').dataset.state`), mouse = type => p.send('Input.dispatchMouseEvent', { type, x: h.x, y: h.y, button: 'left', clickCount: 1 })
+    const st = () => p.ev(`document.querySelector('[data-win=ops]').dataset.state`), finger = (type, y = h.y) => p.send('Input.dispatchTouchEvent', { type, touchPoints: /End|Cancel/.test(type) ? [] : [{ x: h.x, y }] }), mouse = type => phone ? finger(type === 'mousePressed' ? 'touchStart' : 'touchEnd') : p.send('Input.dispatchMouseEvent', { type, x: h.x, y: h.y, button: 'left', clickCount: 1 })
     await mouse('mousePressed'); await wait(1000); await mouse('mouseReleased'); await wait(1200); const back = await p.ev(`document.querySelector('#hold').style.getPropertyValue('--p')`)
     ok(`${t}: letting go early rewinds`, (await st()) === 'outage' && +back === 0, back)
     await mouse('mousePressed'); await wait(2900); await mouse('mouseReleased'); await settle(p); ok(`${t}: holding restores`, (await st()) === 'restored' && (await p.ev(`document.querySelector('#ops-num').textContent+document.querySelectorAll('#ops-log li').length`)) === '11.5 h5'); writeFileSync(`${OUT}/${t}-restored.png`, await p.shot())
+    if (phone) { // a real phone can take a long press away for its own menu; the hold must still finish
+      await p.ev(`document.querySelector('#replay').click()`); await settle(p); await p.ev(`addEventListener('touchstart',e=>setTimeout(()=>{window.__blocked=e.defaultPrevented}),{capture:true,once:true})`)
+      await finger('touchStart'); await wait(500); await finger('touchCancel'); await wait(2600); ok(`${t}: hold survives the phone taking the touch`, (await st()) === 'restored' && await p.ev('window.__blocked'))
+      const y = o.height * .45; await finger('touchStart', y); for (let i = 1; i < 12; i++) { await finger('touchMove', y - i * 22); await wait(16) } await finger('touchEnd'); await wait(700)
+      ok(`${t}: a finger can still scroll the page from the desk`, await p.ev('scrollY') > 60); await p.ev(`scrollTo({top:0,behavior:'instant'})`); await settle(p)
+    }
     await p.click(sh.x, sh.y); await settle(p); ok(`${t}: day again, calm again`, (await st()) === 'calm')
     ok(`${t}: no sideways scroll`, (await p.ev('document.documentElement.scrollWidth-innerWidth')) <= 0)
     if (phone) { await p.ev(`window.__room.focus('kestrel')`); await settle(p); const pt = (type, x) => p.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y: 300 }] }); await pt('touchStart', o.width * .8); for (let i = 1; i < 8; i++) { await pt('touchMove', o.width * (.8 - i * .07)); await wait(16) } await pt('touchEnd'); await settle(p); ok(`${t}: swipe goes to next window`, (await state(p)).focused === 'ops', (await state(p)).focused) }

@@ -104,8 +104,11 @@ function tick(now) {
   else running = false
 }
 const press = () => { if (ops.dataset.state !== 'outage') return; holding = true; if (!running) { running = true; last = performance.now(); requestAnimationFrame(tick) } }
-hold.addEventListener('pointerdown', e => { if (e.button === 0) { hold.setPointerCapture(e.pointerId); press() } })
-for (const t of ['pointerup', 'pointercancel', 'lostpointercapture', 'blur', 'keyup']) hold.addEventListener(t, () => { holding = false })
+hold.addEventListener('pointerdown', e => { if (e.button === 0) press() })
+// stops the phone's long-press text selection and menu. Listens on the desk: Chrome ignores it on an element placed in 3D
+$('#desk').addEventListener('touchstart', e => { if (e.target === hold && e.cancelable) e.preventDefault() }, { passive: false })
+addEventListener('pointerup', () => { holding = false }) // not pointercancel: that is the phone taking the touch away, not the visitor letting go
+for (const t of ['blur', 'keyup']) hold.addEventListener(t, () => { holding = false })
 hold.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (!e.repeat) press() } })
 hold.addEventListener('contextmenu', e => e.preventDefault())
 
