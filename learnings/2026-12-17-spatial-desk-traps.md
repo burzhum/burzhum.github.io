@@ -1,0 +1,12 @@
+# Spatial desk page: four traps that looked like something else
+
+Problem: HTML windows floating in a projected 3D room looked right, but taps fell through, text slid off its glass, and animation ran at 30 to 44 fps.
+
+1. **Clicks fall through 3D-placed HTML.** Cause: `overflow: hidden` together with `border-radius` on an element inside a `preserve-3d` scene; Chrome drops it from hit-testing. My first theory (tiny numbers losing precision) was wrong. Found by switching off one style at a time and asking `document.elementsFromPoint`. Fix: round the image or video itself.
+2. **Text drifts off its glass.** Cause: focusing a button scrolls an `overflow: hidden` container, even though it has no scrollbar. Position checks still passed; only a screenshot showed it. Fix: `overflow: clip`.
+3. **Whole page at 30 fps while a video plays.** Cause: Chrome slows to 30 Hz when only a low-rate video updates and there is no mouse input. Fix: store the 12 fps clip at 60 fps (`fps=60` in ffmpeg, duplicates are nearly free) and start videos after the opening animation.
+4. **Speed test failing at random.** Cause: the laptop was busy just after builds. Fix: alternate variants over several cold starts and judge the median, before changing any code.
+
+Rule: turn off one thing at a time and measure before fixing, and look at the screenshots even when every check passes.
+
+5. **Speed test failing after an unrelated change.** Cause: a video playing in another browser shared the graphics chip. Fix: build the last passing commit in a second folder, alternate both versions, and read `\GPU Engine` counters. If the old version is slow too, it is the machine.

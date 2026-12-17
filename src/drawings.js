@@ -1,0 +1,23 @@
+/* One small drawing per app that has no public screen. Base state is the finished picture; .play animates into it once. 320 x 200. */
+const N = n => [...Array(n).keys()]
+const box = (x, y, w, h, c = 'f', i = 0, r = 4) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" class="${c}" style="--i:${i}"/>`
+const dot = (x, y, r, c = 'f', i = 0) => `<circle cx="${x}" cy="${y}" r="${r}" class="${c}" style="--i:${i}"/>`
+const path = (d, c = 'l', i = 0) => `<path d="${d}" pathLength="1" class="${c}" style="--i:${i}"/>`
+const text = (x, y, t, c = '', i = 0) => `<text x="${x}" y="${y}" class="${c}" style="--i:${i}">${t}</text>`
+
+export const drawings = {
+  'Device Maintenance Platform': box(90, 18, 140, 164, 'sheet', 0, 8) + N(4).map(i => box(130, 42 + i * 22, 78, 7, 'f') + path(`m106 ${45 + i * 22} 5 5 9-10`, 'al draw', i * 2)).join('') + path('M108 158c10-22 16-22 14-6s8 8 14-4 8 12 16 2 12 0 18-2', 'l draw', 9) + dot(202, 150, 15, 'al pop', 13),
+  'IT Team Task Manager': N(3).map(c => box(36 + c * 86, 24, 76, 152, 'sheet', 0, 8) + N([3, 2, 3][c]).map(r => `<g class="rise" style="--i:${c * 2 + r * 2}">${box(44 + c * 86, 34 + r * 44, 60, 36, 'f', 0, 6)}${dot(56 + c * 86, 52 + r * 44, 6, (c + r) % 3 ? 'i' : 'a')}${box(68 + c * 86, 49 + r * 44, 28, 6, 'i')}</g>`).join('')).join(''),
+  'IT Knowledge Base + Asset Register': N(6).map(i => box(28, 22 + i * 27, 64 + (i * 37) % 34, 16, 'f rise', i, 8) + path(`M132 ${30 + i * 27}C170 ${30 + i * 27} 170 100 204 100`, 'l draw', 5 + i)).join('') + box(206, 80, 88, 40, 'a pop', 12, 12) + path('m238 100 8 8 16-17', 'w draw', 15),
+  'Ops Monitoring + WhatsApp Alerting': N(12).map(i => dot(52 + (i % 4) * 32, 60 + Math.floor(i / 4) * 40, 10, i === 6 ? 'a pop' : 'f', 4)).join('') + path('M128 100H186', 'al draw', 7) + `<g class="pop" style="--i:10">${box(188, 66, 102, 68, 'a', 0, 16)}${path('M206 88h62M206 102h44', 'w')}</g>`,
+  'Switch Port-Security Clearer': text(36, 62, '15 minutes') + box(36, 72, 248, 22, 'f grow', 0, 11) + text(36, 132, '15 seconds', 'at', 8) + box(36, 142, 8, 22, 'a pop', 9, 4),
+  'GPS-Geofenced Attendance': path('M20 150 110 120 180 170 300 130M110 120 130 20M210 10 240 150', 'road') + dot(176, 96, 62, 'fence') + dot(176, 96, 20, 'al pop', 12) + dot(176, 96, 9, 'a arrive'),
+  'Estate Intelligence Console': path('M28 64H292', 'fence') + path('M28 142 60 132 88 144 118 120 146 130 176 108 202 116 236 46 262 96 292 110', 'l draw slow') + dot(236, 46, 9, 'a pop', 12) + N(8).map(i => box(32 + i * 33, 164, 22, 10, i === 6 ? 'a' : 'f', i)).join(''),
+  'Contract Compliance Tracker': N(300).map(i => box(37 + (i % 25) * 10, 41 + Math.floor(i / 25) * 10, 7, 7, 'a pop', (i % 25) / 2 + Math.floor(i / 25) / 3, 1.5)).join(''),
+  'Identity-Aware Device Status Board': [[30, 26], [174, 26], [30, 108], [174, 108]].map(([x, y], g) => box(x, y, 118, 68, 'sheet', 0, 8) + N(24).map(i => box(x + 11 + (i % 8) * 12.4, y + 12 + Math.floor(i / 8) * 16, 8, 11, g === 2 && i === 12 ? 'a pop' : 'i', 5, 2)).join('')).join('') + dot(95, 141, 15, 'al pop', 9),
+  'Rolling Ward PC Restarter': N(6).map(c => N(4).map(r => box(34 + c * 43, 26 + r * 39, 32, 22, c < 4 ? 'a wave' : 'f', c * 4, 4) + box(44 + c * 43, 50 + r * 39, 12, 4, 'f', 0, 2)).join('')).join(''),
+  'GrottoMud': box(34, 22, 252, 156, 'dark', 0, 10) + text(52, 54, '&gt; look', 'term', 0) + N(3).map(i => box(52, 68 + i * 18, [196, 214, 120][i], 7, 'glow rise', 3 + i * 2, 3)).join('') + text(52, 146, 'Exits: north, down', 'term rise', 10) + box(52, 156, 9, 13, 'a', 0, 0),
+  'Grotto Client': box(58, 20, 204, 112, 'sheet', 0, 10) + box(58, 20, 204, 20, 'f', 0, 10) + N(3).map(i => dot(72 + i * 13, 30, 3.5, i ? 'i' : 'a')).join('') + N(3).map(i => box(74, 56 + i * 20, [140, 164, 90][i], 8, 'f rise', i * 2)).join('') + ['Windows', 'macOS', 'Linux'].map((t, i) => `<g class="pop" style="--i:${7 + i * 2}">${box(32 + i * 88, 148, 80, 30, i ? 'f' : 'a', 0, 15)}${text(72 + i * 88, 168, t, i ? 'mid' : 'mid wt')}</g>`).join(''),
+  'Quran Reading Tracker': [[76, .9], [160, .62], [244, .3]].map(([x, p], i) => dot(x, 92, 32, 'ring') + `<circle cx="${x}" cy="92" r="32" pathLength="1" class="ringon draw" style="--i:${i * 4};--p:${p}" transform="rotate(-90 ${x} 92)"/>` + box(x - 22, 148, 44, 8, 'f')).join(''),
+  'AI Office': N(6).map(i => { const x = 30 + (i % 3) * 90, y = 22 + Math.floor(i / 3) * 80; return box(x, y, 82, 72, 'sheet', 0, 3) + box(x + 14, y + 40, 36, 8, 'i', 0, 1) + box(x + 22, y + 26, 18, 13, 'f', 0, 1) + (i === 4 ? '' : `<g class="walk-in" style="--i:${i * 3}">${box(x + 56, y + 32, 10, 10, i % 2 ? 'a' : 'i', 0, 1)}${box(x + 54, y + 43, 14, 17, i % 2 ? 'a' : 'i', 0, 1)}</g>`) }).join(''),
+}

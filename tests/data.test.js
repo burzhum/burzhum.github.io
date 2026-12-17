@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { profile } from '../src/data/profile'
 import { projects } from '../src/data/projects'
 
@@ -14,4 +15,11 @@ test('21 apps total, GODM0D3 excluded', () => {
 test('profile has 4 hero stats and no phone', () => {
   expect(profile.stats).toHaveLength(4)
   expect(JSON.stringify(profile)).not.toMatch(/\+?60\s?-?1[0-9]/)
+})
+
+test('the page states the real number of apps', () => {
+  const total = Object.values(projects).flat().length
+  const html = readFileSync('index.html', 'utf8')
+  expect(html).toContain(`<dt>apps in production</dt><dd>${total}</dd>`)
+  expect(html.match(/\d+ apps in production/g)).toEqual([`${total} apps in production`, `${total} apps in production`])
 })

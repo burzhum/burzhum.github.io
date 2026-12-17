@@ -1,0 +1,148 @@
+import { projects } from './data/projects.js'
+import { experience } from './data/experience.js'
+import { drawings } from './drawings.js'
+import { skills } from './data/skills.js'
+const { publicTrack, clientTrack, enterpriseTrack } = projects
+
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)]
+const root = document.documentElement, calm = matchMedia('(prefers-reduced-motion: reduce)').matches
+let room = null // set once the 3D room is running
+let land; const landed = new Promise(r => { land = r }) // videos wait until the windows have landed: decoding during the flight costs frames
+
+/* videos: load and play only while visible; with reduced motion they wait for the visitor to press play */
+const seen = new IntersectionObserver(es => es.forEach(({ target: v, isIntersecting }) => {
+  v.seen = isIntersecting; if (isIntersecting && !v.src) landed.then(() => { v.src ||= v.dataset.src })
+  if (calm) v.controls = !v.closest('#pocket')
+  else if (isIntersecting) landed.then(() => v.seen && v.play().catch(() => {}))
+  else v.pause()
+}), { rootMargin: '10%' })
+$$('video').forEach(v => seen.observe(v))
+
+/* work, career and skills, from the same data as the live portfolio */
+const el = (tag, text = '', cls = '') => { const e = document.createElement(tag); e.textContent = text.replace(/\s*[—–]\s*/g, ', '); e.className = cls; return e }
+const SHOTS = { Kestrel: 'kestrel-desk', KilatOS: 'site-kilatos', 'hiddengrotto.org': 'site-grotto', 'Village Community Platform': 'site-kampungku', 'Aries Engineering': 'site-aries', 'Zienz Tech': 'site-zienz', 'Kodira Works': 'site-kodira' }
+const TEASE = {
+  Kestrel: 'Every asset, maintenance round and loan in one place, with jobs signed off on a phone.',
+  KilatOS: 'Booking, dispatch and field work for a mobile car wash, in three connected apps.',
+  'Quran Reading Tracker': 'Progress rings, recitations reviewed online, and a video certificate at the end.',
+  'Village Community Platform': 'Announcements, complaints, hall bookings and local jobs in one place.',
+  'AI Office': 'A live pixel office where each AI agent walks to its own desk.',
+  'Aries Engineering': 'An industrial-automation site with a robot arm that follows your cursor.',
+  'Zienz Tech': 'A 3D home page, and a page for each of 36 products.',
+  'Kodira Works': 'A public site you scroll through in 3D, with a private business portal behind it.',
+}
+const sheet = $('#sheet')
+const picture = name => {
+  const box = el('div', '', 'pic')
+  if (SHOTS[name]) box.append(Object.assign(new Image(), { alt: '', loading: 'lazy', src: `/media/${SHOTS[name]}.webp` }))
+  else box.innerHTML = `<svg viewBox="0 0 320 200" aria-hidden="true">${drawings[name]}</svg>`
+  return box
+}
+const play = e => { e.classList.remove('play'); void e.offsetWidth; e.classList.add('play') }
+const arrive = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { play(e.target); arrive.unobserve(e.target) } }), { threshold: .4 })
+function openApp(p, name) {
+  const link = p.links?.[0], body = el('div', '', 'body'), foot = el('p', '', 'go')
+  body.append(el('h3', name), ...(p.desc ? [p.desc] : [p.problem, p.solution, p.impact]).map(t => el('p', t)), el('span', `Built with ${p.stack.join(', ')}`))
+  if (name === 'Kestrel') foot.append(Object.assign(el('a', 'Read the case study', 'btn'), { href: '#kestrel-case', onclick: () => sheet.close() }))
+  if (link) foot.append(Object.assign(el('a', link.label, name === 'Kestrel' ? '' : 'btn'), { href: link.href, target: '_blank', rel: 'noopener' }))
+  else foot.append(el('span', p.private ? 'Private. Demo on request.' : 'Runs on a private network, so this is a drawing, not a screenshot.'))
+  body.append(foot); const pic = picture(name); $('#sheet-in').replaceChildren(pic, body); sheet.setAttribute('aria-label', name); sheet.showModal(); sheet.scrollTop = 0; play(pic)
+}
+sheet.addEventListener('click', e => { if (e.target === sheet || e.target.closest('.shut')) sheet.close() })
+for (const [title, note, list, cls] of [
+  ['My own', 'Products and side projects. Open any of them.', publicTrack, 'own'],
+  ['For clients', 'Sites built for other businesses, live on their own domains.', clientTrack, 'client'],
+  ['For a government hospital', 'Ten systems on a private network. The screens stay private, so here is what each one does.', enterpriseTrack, 'ward'],
+]) {
+  const box = el('section', '', cls), ul = el('ul')
+  for (const p of list) {
+    const li = el('li'), b = el('button', '', 'tile'), name = p.name.split(' — ')[0], pic = picture(name)
+    b.type = 'button'; b.setAttribute('aria-haspopup', 'dialog'); b.append(pic, el('strong', name), el('span', p.impact || TEASE[name] || p.desc.match(/^.*?\.(?= |$)/)[0]))
+    b.addEventListener('click', () => openApp(p, name)); b.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') play(pic) })
+    arrive.observe(pic); li.append(b); ul.append(li)
+  }
+  box.append(el('h3', title), el('p', note), ul); $('#index').append(box)
+}
+for (const j of experience) {
+  const li = el('li'), text = el('div'), ul = el('ul')
+  ul.append(...j.points.map(t => el('li', t))); text.append(el('h3', j.title), el('p', j.company), ul)
+  li.append(el('time', j.years.replace(' — ', ' to ')), text); $('#career').append(li)
+}
+for (const s of skills) {
+  const row = el('div'), name = s.group[0] + s.group.slice(1).toLowerCase().replace('ai-', 'AI-').replace('+', 'and')
+  row.append(el('dt', name), el('dd', s.items.join(', '))); $('#skills').append(row)
+}
+
+/* operations panel */
+const ops = $('[data-win=ops]'), log = $('#ops-log'), hold = $('#hold'), replay = $('#replay'), say = $('#say')
+const CALM = [['02:14', 'Ransomware on shared drives. Source isolated, no server compromised.'], ['07:03', 'Core switch loop contained the same day.'], ['09:52', 'Backups done: 18+ TB.']]
+const STEPS = [['04:50', 'Continuity plan running.'], ['08:30', 'Critical-care systems back.'], ['12:15', 'Imaging back.'], ['16:11', 'Patient records back. All clear.']]
+const line = ([t, s], cls) => { const li = el('li'); li.append(el('time', t), el('span', s, cls)); return li }
+const TEXT = {
+  calm: ['99.90%', 'availability', '', 'Replay the night it all went down'],
+  outage: ['DOWN', 'whole network, 04:41', 'Network outage. Hold the restore button to bring it back.', ''],
+  restored: ['11.5 h', 'to full service', 'Restored in 11.5 hours.', 'Play it again'],
+}
+function setOps(state) {
+  const [num, label, spoken, again] = TEXT[state]
+  ops.dataset.state = state; hold.hidden = state !== 'outage'; replay.hidden = state === 'outage'; hold.style.setProperty('--p', 0)
+  $('#ops-num').textContent = num; $('#ops-label').textContent = label; say.textContent = spoken; replay.textContent = again
+  if (state === 'calm') log.replaceChildren(...CALM.map(l => line(l)))
+  if (state === 'outage') log.replaceChildren(line(['04:41', 'Hospital-wide network outage.'], 'bad'))
+  room?.ops(state)
+}
+let p = 0, holding = false, running = false, last = 0
+function tick(now) {
+  const dt = Math.min(.05, Math.max(0, (now - last) / 1000)); last = now
+  p = Math.max(0, Math.min(1, p + (holding ? dt / 2.4 : -dt / .7))); hold.style.setProperty('--p', p)
+  const done = Math.floor(p * STEPS.length + .001), shown = log.children.length - 1 // log lines follow the bar, forwards and back
+  for (let i = shown; i > done; i--) log.lastChild.remove()
+  for (let i = shown; i < done; i++) log.append(line(STEPS[i]))
+  if (shown !== done) room?.measure()
+  if (p >= 1) { const had = document.activeElement === hold; holding = running = false; p = 0; setOps('restored'); if (had) replay.focus() }
+  else if (holding || p > 0) requestAnimationFrame(tick)
+  else running = false
+}
+const press = () => { if (ops.dataset.state !== 'outage') return; holding = true; if (!running) { running = true; last = performance.now(); requestAnimationFrame(tick) } }
+hold.addEventListener('pointerdown', e => { if (e.button === 0) { hold.setPointerCapture(e.pointerId); press() } })
+for (const t of ['pointerup', 'pointercancel', 'lostpointercapture', 'blur', 'keyup']) hold.addEventListener(t, () => { holding = false })
+hold.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (!e.repeat) press() } })
+hold.addEventListener('contextmenu', e => e.preventDefault())
+
+/* day and night */
+const shift = $('#shift')
+function setShift(night) {
+  root.dataset.theme = night ? 'night' : 'day'; shift.setAttribute('aria-pressed', night); $('.txt', shift).textContent = night ? 'Day shift' : 'Night shift'
+  holding = false; p = 0; setOps(night ? 'outage' : 'calm'); room?.night(night)
+}
+shift.addEventListener('click', () => setShift(root.dataset.theme === 'day'))
+replay.addEventListener('click', () => { const had = document.activeElement === replay; setShift(true); room?.focus('ops'); if (had) hold.focus({ preventScroll: true }) })
+setOps('calm')
+
+/* dock */
+const ICONS = {
+  about: ['About', '#8a5a3c', '<circle cx="25" cy="19" r="6"/><path d="M13 38c2-8 6-11 12-11s10 3 12 11"/>'],
+  kestrel: ['Kestrel', '#17324f', '<path d="M18 13v24M34 14 19 26l15 11"/>'],
+  ops: ['Operations', '#2f6b4b', '<path d="M10 26h7l4-11 7 21 4-10h8"/>'],
+  kodira: ['Kodira', '#a3660f', '<path d="m19 17-8 8 8 8M31 17l8 8-8 8M28 14l-6 22"/>'],
+  kilatos: ['KilatOS', '#1c6f9c', '<path d="M27 11 15 28h9l-2 11 13-17h-9z"/>'],
+  zienz: ['Zienz', '#39518f', '<path d="m25 11 12 7v14l-12 7-12-7V18zM19 20h12L19 31h12"/>'],
+  aries: ['Aries', '#a3352b', '<path d="M14 38h22M20 38v-9M23 24l6-4"/><circle cx="20" cy="26" r="3"/><circle cx="32" cy="18" r="3"/>'],
+  village: ['Village', '#2a6f68', '<path d="m11 25 14-12 14 12M15 23v14h20V23M22 37v-8h6v8"/>'],
+  grotto: ['Grotto', '#5c4a7d', '<path d="M11 37c0-16 6-24 14-24s14 8 14 24M20 37c0-7 2-10 5-10s5 3 5 10"/>'],
+}
+Object.entries(ICONS).forEach(([key, [label, bg, art]], i, all) => {
+  const b = el('button'), x = i - (all.length - 1) / 2
+  b.type = 'button'; b.dataset.go = key; b.setAttribute('aria-pressed', 'false'); b.style.setProperty('--dy', `${-x * x * 1.1}px`); b.style.setProperty('--r', `${-x * 1.5}deg`)
+  b.innerHTML = `<svg viewBox="0 0 50 50" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="50" height="50" fill="${bg}" stroke="none"/>${art}</svg>${label}`
+  $('#dock').append(b)
+})
+
+/* the room. Any failure leaves the plain page, which has everything. */
+const flat = why => { room = null; land(); root.classList.remove('spatial', 'phone-mode'); console.info('Plain view:', why) }
+if (new URLSearchParams(location.search).has('flat')) land()
+else {
+  import('./room.js').then(m => m.start({ calm, fail: flat, landed: land }))
+    .then(r => { room = window.__room = r; r.night(root.dataset.theme === 'night'); r.ops(ops.dataset.state) })
+    .catch(e => flat(e.message))
+}

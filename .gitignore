@@ -1,4 +1,8 @@
 node_modules/
+__pycache__/
+bake/.venv/
+bake/out/
+*.log
 dist/
 .superpowers/
 .gstack/

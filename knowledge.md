@@ -6,20 +6,22 @@ Read this before touching the repo. It is the rulebook for any AI agent working 
 
 Asrul's public portfolio, live at https://burzhum.github.io. This repo is **public**: everything committed here, including this file, is visible to anyone.
 
-- Stack: React 18 + Vite + Tailwind 3.4 + Framer Motion + Lenis smooth scroll. Tests: vitest (+ jsdom).
-- Design: "LATENT" reskin of the original Terminal Editorial design. Two themes: `night_shift` (default, near-black / bone / lime `#c8ff2e`) and `day_shift` (cream / ink / dark olive `#4d6b00`). Palette lives in CSS vars in `src/index.css`.
-- Fonts: Clash Display (Fontshare CDN `@import`, not on fontsource; Archivo Black is the fallback), Instrument Serif, JetBrains Mono.
+- Design: "Sit at my desk" (Dec 2026). A rendered room with glass windows floating around a laptop, then a normal readable page. The previous design is git tag `site-2026`.
+- Stack: plain JS + Vite + three.js. No framework. `src/room.js` = the 3D room and windows, `src/main.js` = page behaviour, `src/drawings.js` = the small drawings for apps without a public screen, `src/data/*` = career, skills and projects.
+- `bake/` models and renders the room picture (Sculta and Mitsuba, owner's laptop only, set `SCULTA` to the program path). Ship only the exported files in `public/room`. Sculta is GPL: never add it as a dependency.
+- Without 3D graphics, or with `?flat`, the same page works as plain panels.
 
 ## Commands
 
 ```
 npm ci
-npm run dev        # local dev server
-npm test           # vitest, must stay green (40 tests as of Oct 2026)
+npm run dev        # http://127.0.0.1:4927
+npm test           # must stay green
 npm run build      # must succeed before any push
+npm run qa         # needs npm run preview running; real Chrome, all sizes, keyboard, links, speed
 ```
 
-Do **not** run `npm run refresh-metrics`. It needs private network access and credentials that only the owner has. Leave `src/data/metrics.js` alone unless the owner gives you a new number.
+Run the speed part of `qa` with no video playing elsewhere: it shares the graphics chip.
 
 ## Deploy
 
@@ -44,23 +46,14 @@ Never weaken, skip, or edit either gate. Never add the client's name, its locati
 - Cards are for recruiters: lead with the outcome, not the mechanics. Stack chips may keep tech names.
 - No adoption or impact metrics that depend on the client's usage (e.g. "alerts cut from X to Y").
 - Tracks in `src/data/projects.js`: `publicTrack` (personal; `private: true` renders "private · demo on request"), `clientTrack` (named only with client consent), `enterpriseTrack` (always anonymised).
-- **App count appears in many places.** When adding or removing a card, grep for the current count and update every hit: `boot.js`, `terminal.js`, `incidents.js`, `profile.js`, the `Projects.jsx` section title, `index.html` meta + `og:description`, `tests/projects.test.jsx` (card count) and `tests/data.test.js` (per-track + total). Current total: 21 (8 + 3 + 10).
+- **New app:** add it to `src/data/projects.js`, give it a screenshot (`SHOTS` in `src/main.js`) or a drawing (`src/drawings.js`), and a `TEASE` line. Update the app count in `index.html` (3 places) and `tests/data.test.js`. Current total: 21 (8 + 3 + 10).
 - Career years: "20+" (started 2006). `18+ TB` lines are storage, not years.
 - Do not showcase anything not live (no vaporware).
 - Use the typographic apostrophe ’ inside single-quoted JS strings, as the data files already do.
 
 ## Gotchas (each one cost a debug cycle)
 
-- jsdom `localStorage` is broken under vitest 4 → in-memory shim in `src/test/setup.js`. Lenis needs a `ResizeObserver` stub there too.
-- Any new nested scroll container needs `data-lenis-prevent`, or Lenis swallows its wheel events.
-- `useInView` margins: use `'0px 0px -40px 0px'`, never a bare `'-40px'` (insets all four sides and kills mobile count-ups).
-- Inserted feature sections must not carry their own `NN` markers; only the 6 canonical sections in `Section.jsx` ORDER are numbered.
-- `position: sticky` makes a stacking context: put the z-index on the sticky wrapper itself.
-- No WebGL hero (removed: too heavy on older PCs). MatrixRain canvas stays.
-- Verify thin outlines with a clipped 2x screenshot of the element, not a full-page shot.
-- Headless verification: background tabs throttle rAF to 1 tick/s; bring the tab to front.
-
-- Never put `overflow-x-hidden` on `<main>`: it forces `overflow-y: auto` and grows a second scrollbar. Use `overflow-x-clip`.
-- After every deploy run `node scripts/qa-live.mjs`: both widths, both themes, motion on and reduced, every card and link. Must end `ALL PASS`.
-
-Past debugging notes: `learnings/`.
+- `overflow: hidden` plus rounded corners on an element placed in 3D makes clicks fall through it. Round the image or video itself.
+- Use `overflow: clip`, not `hidden`, on the stage: focus can scroll a hidden container and slide the text off its glass.
+- Desk clips (`*-s.mp4`) are 12 fps footage stored at 60 fps on purpose. A low-rate video slows the whole page to 30 fps.
+- Details: `learnings/2026-12-17-spatial-desk-traps.md`.
