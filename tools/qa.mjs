@@ -47,6 +47,8 @@ for (const [name, o] of Object.entries({ desktop: { width: 1366, height: 680 }, 
     const f0 = (await state(p)).frames; await wait(1200); ok(`${t}: draws nothing while still`, (await state(p)).frames === f0)
     await p.ev(`(async()=>{for(let y=0;y<document.documentElement.scrollHeight;y+=400){scrollTo({top:y,behavior:'instant'});await new Promise(r=>setTimeout(r,120))}})()`); await wait(700)
     ok(`${t}: every picture loaded`, !(await p.ev(`[...document.images].filter(i=>!i.classList.contains('night')&&!i.naturalWidth).map(i=>i.src).join()`)))
+    { const W = ms => new Promise(r => setTimeout(r, ms)), c = await p.ev(`(async()=>{const W=${W};const v=document.querySelector('.phone video'),b=v.pill,o=[];v.scrollIntoView({block:'center',behavior:'instant'});await W(1500);o.push(v.paused,b.hidden);(v.paused?b:v).click();await W(700);o.push(v.paused,b.hidden);(v.paused?b:v).click();await W(500);o.push(v.paused,b.hidden,[...document.querySelectorAll('video')].some(x=>x.controls));return o.join()})()`)
+      ok(`${t}: clips have no player controls, tap pauses and plays`, c === (reduced ? 'true,false,false,true,true,false,false' : 'false,true,true,false,false,true,false'), c) }
     if (!reduced) ok(`${t}: case videos play`, await p.ev(`(async()=>{const v=document.querySelector('.wide video');v.scrollIntoView({block:'center',behavior:'instant'});await new Promise(r=>setTimeout(r,1500));return v.currentTime>.2&&!v.paused})()`))
     ok(`${t}: no errors`, !p.errors.length && !p.failed.length, [...p.errors, ...p.failed].join(' | ').slice(0, 400)); await p.close()
   }

@@ -135,6 +135,11 @@ a { color: inherit; }
 .phone video { border-radius: 30px; }
 .walk ol { list-style: none; padding: 0; display: grid; gap: 18vh; padding-block: 12vh; max-width: 30em; }
 .walk p, .result p, .result li { color: var(--soft); margin-top: 10px; }
+.clip { position: relative; }
+.clip video { cursor: pointer; }
+.clip .btn { position: absolute; inset: 0; width: max-content; height: max-content; margin: auto; box-shadow: 0 8px 24px #0006; }
+.clip .btn[hidden] { display: none; }
+video::-webkit-media-controls-start-playback-button { display: none; -webkit-appearance: none; }
 .wide { margin-top: 110px; }
 .wide video { width: 100%; border-radius: 18px; box-shadow: 0 30px 70px -30px #0008; }
 figcaption, .fine { color: var(--soft); font-size: 15px; margin-top: 16px; }

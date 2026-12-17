@@ -9,14 +9,24 @@ const root = document.documentElement, calm = matchMedia('(prefers-reduced-motio
 let room = null // set once the 3D room is running
 let land; const landed = new Promise(r => { land = r }) // videos wait until the windows have landed: decoding during the flight costs frames
 
-/* videos: load and play only while visible; with reduced motion they wait for the visitor to press play */
+/* videos: load and play only while visible; with reduced motion they wait for the visitor to press play. Never the browser's own player controls. */
 const seen = new IntersectionObserver(es => es.forEach(({ target: v, isIntersecting }) => {
   v.seen = isIntersecting; if (isIntersecting && !v.src) landed.then(() => { v.src ||= v.dataset.src })
-  if (calm) v.controls = !v.closest('#pocket')
-  else if (isIntersecting) landed.then(() => v.seen && v.play().catch(() => {}))
-  else v.pause()
+  if (!isIntersecting) v.pause()
+  else if (!calm && !v.off) landed.then(() => v.seen && v.play().catch(() => { if (v.pill && v.seen) v.pill.hidden = false })) // refused, e.g. low power mode
 }), { rootMargin: '10%' })
 $$('video').forEach(v => { v.style.background = `url(${v.poster}) center / cover`; seen.observe(v) }) // never an empty box if a phone refuses to play
+
+/* case study clips: tap, Enter or Space pauses and plays; a small button shows only while stopped */
+for (const v of $$('.case video')) {
+  const box = document.createElement('div'), pill = v.pill = document.createElement('button')
+  const toggle = () => { v.off = !v.paused; if (v.off) return v.pause(); v.src ||= v.dataset.src; v.play().catch(() => {}) }
+  box.className = 'clip'; pill.className = 'btn'; pill.type = 'button'; pill.textContent = 'Play clip'; pill.hidden = !calm
+  v.before(box); box.append(v, pill); v.tabIndex = 0; v.setAttribute('role', 'button'); v.setAttribute('aria-label', `${v.getAttribute('aria-label')}. Press to pause or play`)
+  for (const b of [v, pill]) b.addEventListener('click', toggle)
+  v.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle() } })
+  v.addEventListener('play', () => { if (document.activeElement === pill) v.focus({ preventScroll: true }); pill.hidden = true }); v.addEventListener('pause', () => { pill.hidden = false })
+}
 
 /* work, career and skills, from the same data as the live portfolio */
 const el = (tag, text = '', cls = '') => { const e = document.createElement(tag); e.textContent = text.replace(/\s*[—–]\s*/g, ', '); e.className = cls; return e }
