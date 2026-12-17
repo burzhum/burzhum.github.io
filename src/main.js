@@ -10,22 +10,25 @@ let room = null // set once the 3D room is running
 let land; const landed = new Promise(r => { land = r }) // videos wait until the windows have landed: decoding during the flight costs frames
 
 /* videos: load and play only while visible; with reduced motion they wait for the visitor to press play. Never the browser's own player controls. */
+const start = v => v.play().catch(() => { if (v.pill && v.seen && v.paused) v.pill.hidden = false }) // refused, e.g. low power mode
 const seen = new IntersectionObserver(es => es.forEach(({ target: v, isIntersecting }) => {
   v.seen = isIntersecting; if (isIntersecting && !v.src) landed.then(() => { v.src ||= v.dataset.src })
   if (!isIntersecting) v.pause()
-  else if (!calm && !v.off) landed.then(() => v.seen && v.play().catch(() => { if (v.pill && v.seen) v.pill.hidden = false })) // refused, e.g. low power mode
+  else if (v.want) landed.then(() => v.seen && start(v))
 }), { rootMargin: '10%' })
-$$('video').forEach(v => { v.style.background = `url(${v.poster}) center / cover`; seen.observe(v) }) // never an empty box if a phone refuses to play
+$$('video').forEach(v => { v.style.background = `url(${v.poster}) center / cover`; v.want = !calm; seen.observe(v)
+  for (const t of ['pause', 'ended']) v.addEventListener(t, () => { if (v.want && v.seen) start(v); else if (v.pill) v.pill.hidden = false }) // Safari can stop at the end in spite of loop
+}) // never an empty box if a phone refuses to play
 
 /* case study clips: tap, Enter or Space pauses and plays; a small button shows only while stopped */
 for (const v of $$('.case video')) {
   const box = document.createElement('div'), pill = v.pill = document.createElement('button')
-  const toggle = () => { v.off = !v.paused; if (v.off) return v.pause(); v.src ||= v.dataset.src; v.play().catch(() => {}) }
+  const toggle = () => { v.want = v.paused; if (!v.want) return v.pause(); v.src ||= v.dataset.src; start(v) }
   box.className = 'clip'; pill.className = 'btn'; pill.type = 'button'; pill.textContent = 'Play clip'; pill.hidden = !calm
   v.before(box); box.append(v, pill); v.tabIndex = 0; v.setAttribute('role', 'button'); v.setAttribute('aria-label', `${v.getAttribute('aria-label')}. Press to pause or play`)
   for (const b of [v, pill]) b.addEventListener('click', toggle)
   v.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle() } })
-  v.addEventListener('play', () => { if (document.activeElement === pill) v.focus({ preventScroll: true }); pill.hidden = true }); v.addEventListener('pause', () => { pill.hidden = false })
+  v.addEventListener('play', () => { if (document.activeElement === pill) v.focus({ preventScroll: true }); pill.hidden = true })
 }
 
 /* work, career and skills, from the same data as the live portfolio */
