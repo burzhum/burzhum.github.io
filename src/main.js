@@ -16,7 +16,7 @@ const seen = new IntersectionObserver(es => es.forEach(({ target: v, isIntersect
   else if (isIntersecting) landed.then(() => v.seen && v.play().catch(() => {}))
   else v.pause()
 }), { rootMargin: '10%' })
-$$('video').forEach(v => seen.observe(v))
+$$('video').forEach(v => { v.style.background = `url(${v.poster}) center / cover`; seen.observe(v) }) // never an empty box if a phone refuses to play
 
 /* work, career and skills, from the same data as the live portfolio */
 const el = (tag, text = '', cls = '') => { const e = document.createElement(tag); e.textContent = text.replace(/\s*[—–]\s*/g, ', '); e.className = cls; return e }
@@ -104,10 +104,15 @@ function tick(now) {
   else running = false
 }
 const press = () => { if (ops.dataset.state !== 'outage') return; holding = true; if (!running) { running = true; last = performance.now(); requestAnimationFrame(tick) } }
-hold.addEventListener('pointerdown', e => { if (e.button === 0) press() })
-// stops the phone's long-press text selection and menu. Listens on the desk: Chrome ignores it on an element placed in 3D
-$('#desk').addEventListener('touchstart', e => { if (e.target === hold && e.cancelable) e.preventDefault() }, { passive: false })
-addEventListener('pointerup', () => { holding = false }) // not pointercancel: that is the phone taking the touch away, not the visitor letting go
+hold.addEventListener('pointerdown', e => { if (e.button === 0 && e.pointerType !== 'touch') press() })
+/* Fingers: go by where the touch is, not by what the browser says was touched. preventDefault stops the long-press menu and text selection.
+   Listens on the desk because Chrome ignores it on a transformed element. touchcancel is the phone taking the touch, not the visitor letting go. */
+$('#desk').addEventListener('touchstart', e => {
+  const r = hold.getBoundingClientRect(), t = e.changedTouches[0]
+  if (t.clientX < r.left || t.clientX > r.right || t.clientY < r.top || t.clientY > r.bottom || hold.closest('[inert]')) return
+  if (e.cancelable) e.preventDefault(); press()
+}, { passive: false })
+for (const t of ['pointerup', 'touchend']) addEventListener(t, () => { holding = false })
 for (const t of ['blur', 'keyup']) hold.addEventListener(t, () => { holding = false })
 hold.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (!e.repeat) press() } })
 hold.addEventListener('contextmenu', e => e.preventDefault())

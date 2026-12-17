@@ -24,7 +24,7 @@ for (const [name, o] of Object.entries({ desktop: { width: 1366, height: 680 }, 
       const w = await p.ev(`(()=>{const r=document.querySelector('[data-win=${k}]').getBoundingClientRect(),h=document.querySelector('.top nav').getBoundingClientRect(),d=document.querySelector('[data-go=${k}]').getBoundingClientRect();return {l:r.left,r:innerWidth-r.right,top:r.top-h.bottom,dock:d.top-r.bottom}})()`)
       ok(`${t}: ${k} opens, fits, all ${links} controls reachable`, b.hit && s.focused === k && !miss.length && w.l >= -2 && w.r >= -2 && w.top >= -4 && w.dock >= -4, JSON.stringify({ hit: b.hit, focused: s.focused, miss, w }))
     }
-    ok(`${t}: text layer never scrolled off its glass`, await p.ev(`['#desk','#stage','#stage>div:not([id])'].every(s=>{const e=document.querySelector(s);e.scrollLeft=e.scrollTop=50;return !e.scrollLeft&&!e.scrollTop})`))
+    ok(`${t}: text layer never scrolled off its glass`, await p.ev(`['#desk','#stage'].every(s=>{const e=document.querySelector(s);e.scrollLeft=e.scrollTop=50;return !e.scrollLeft&&!e.scrollTop})`))
     if (!phone) { await key(p, 'Escape', 'Escape'); await settle(p); ok(`${t}: Esc returns to the desk`, (await state(p)).focused === null) }
     const sh = await spot(p, '#shift'); await p.click(sh.x, sh.y); await settle(p); writeFileSync(`${OUT}/${t}-night.png`, await p.shot())
     await p.ev(`window.__room.focus('ops')`); await settle(p); writeFileSync(`${OUT}/${t}-outage.png`, await p.shot()); const h = await spot(p, '#hold')
@@ -32,6 +32,9 @@ for (const [name, o] of Object.entries({ desktop: { width: 1366, height: 680 }, 
     await mouse('mousePressed'); await wait(1000); await mouse('mouseReleased'); await wait(1200); const back = await p.ev(`document.querySelector('#hold').style.getPropertyValue('--p')`)
     ok(`${t}: letting go early rewinds`, (await st()) === 'outage' && +back === 0, back)
     await mouse('mousePressed'); await wait(2900); await mouse('mouseReleased'); await settle(p); ok(`${t}: holding restores`, (await st()) === 'restored' && (await p.ev(`document.querySelector('#ops-num').textContent+document.querySelectorAll('#ops-log li').length`)) === '11.5 h5'); writeFileSync(`${OUT}/${t}-restored.png`, await p.shot())
+    if (phone) { // neighbours may only peek in: text layer of the open window stays uncovered
+      ok(`${t}: neighbours do not cover the open window`, await p.ev(`(()=>{const f=document.querySelector('.win.is-focus').getBoundingClientRect();return [...document.querySelectorAll('.win:not(.is-focus)')].filter(e=>e.getClientRects().length).every(e=>{const r=e.getBoundingClientRect();return r.right<=f.left+1||r.left>=f.right-1})})()`))
+    }
     if (phone) { // a real phone can take a long press away for its own menu; the hold must still finish
       await p.ev(`document.querySelector('#replay').click()`); await settle(p); await p.ev(`addEventListener('touchstart',e=>setTimeout(()=>{window.__blocked=e.defaultPrevented}),{capture:true,once:true})`)
       await finger('touchStart'); await wait(500); await finger('touchCancel'); await wait(2600); ok(`${t}: hold survives the phone taking the touch`, (await st()) === 'restored' && await p.ev('window.__blocked'))

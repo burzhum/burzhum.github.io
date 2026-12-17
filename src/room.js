@@ -1,7 +1,6 @@
 /* The room: path-traced pictures projected onto simple geometry, with the HTML windows floating in it.
    Units are metres. The eye is the point the pictures were rendered from. */
 import { BufferAttribute, BufferGeometry, CanvasTexture, Color, DoubleSide, Group, LinearFilter, LinearMipmapLinearFilter, Matrix4, Mesh, NoColorSpace, PerspectiveCamera, PlaneGeometry, Scene, ShaderMaterial, TextureLoader, Vector2, Vector3, WebGLRenderer } from 'three'
-import { CSS3DObject, CSS3DRenderer } from 'three/addons/renderers/CSS3DRenderer.js'
 
 const rad = d => d * Math.PI / 180, clamp = (v, a, b) => Math.min(b, Math.max(a, v))
 const PX = .00184 // metres per CSS pixel: text is about life size on screen
@@ -34,7 +33,7 @@ void main(){
 export async function start({ calm, fail, landed }) {
   const root = document.documentElement, desk = document.getElementById('desk'), stage = document.getElementById('stage'), canvas = document.getElementById('room'), dock = document.getElementById('dock')
   const gl = new WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: true })
-  const scene = new Scene(), cssScene = new Scene(), camera = new PerspectiveCamera(50, 1, .05, 30), css = new CSS3DRenderer()
+  const scene = new Scene(), camera = new PerspectiveCamera(50, 1, .05, 30), toScreen = new Matrix4(), view = new Matrix4(), m = new Matrix4()
 
   const load = new TextureLoader(), small = innerWidth * devicePixelRatio < 900
   const tex = url => load.loadAsync(url).then(t => Object.assign(t, { colorSpace: NoColorSpace, generateMipmaps: true, minFilter: LinearMipmapLinearFilter }))
@@ -72,23 +71,22 @@ export async function start({ calm, fail, landed }) {
   const CALM_TINT = new Color(.135, .105, .085), BAD_TINT = new Color(.42, .07, .04), quad = new PlaneGeometry(1, 1), items = []
   const place = it => { // position and facing from the pose; every window faces the chair
     const { az, el, d, s, a } = it.now, A = rad(az), E = rad(el)
-    it.group.position.set(eye.x + d * Math.sin(A) * Math.cos(E), eye.y + d * Math.sin(E), eye.z - d * Math.cos(A) * Math.cos(E)); it.group.rotation.set(E, -A * .82, 0, 'YXZ'); it.group.scale.setScalar(PX * s)
-    if (it.obj.parent) { it.obj.position.copy(it.group.position); it.obj.quaternion.copy(it.group.quaternion); it.obj.scale.copy(it.group.scale); it.el.style.opacity = a < .995 ? a.toFixed(3) : ''; it.obj.visible = a > .01 }
+    it.group.position.set(eye.x + d * Math.sin(A) * Math.cos(E), eye.y + d * Math.sin(E), eye.z - d * Math.cos(A) * Math.cos(E)); it.group.rotation.set(E, -A * .82, 0, 'YXZ')
+    if (phone) { it.group.position.x = eye.x + d * Math.tan(A); it.group.position.z = eye.z - d * Math.cos(E); it.group.rotation.y = 0 } // phones: side by side on one flat plane
+    it.group.scale.setScalar(PX * s)
     if (it.glass) { it.glass.visible = a > .01; it.u.uAlpha.value = Math.min(1, a * 1.7) }
   }
   const add = (key, node, glass) => {
     const it = { key, el: node, group: new Group(), now: { ...LAPTOP }, v: { az: 0, el: 0, d: 0, s: 0, a: 0 }, to: { ...LAPTOP }, wait: 0, size: [0, 0] }
     if (glass) {
       it.u = { uBake, uMix, uDay: { value: dayBlur }, uNight: { value: nightBlur }, uAlpha: { value: 0 }, uRadius: { value: 22 }, uSize: { value: new Vector2(10, 10) }, uTint: { value: CALM_TINT.clone() } }
-      it.glass = new Mesh(quad, new ShaderMaterial({ vertexShader: GLASS_V, fragmentShader: GLASS_F, uniforms: it.u, transparent: true, depthTest: false, depthWrite: false })); it.glass.frustumCulled = false; it.group.add(it.glass); scene.add(it.group)
+      it.glass = new Mesh(quad, new ShaderMaterial({ vertexShader: GLASS_V, fragmentShader: GLASS_F, uniforms: it.u, transparent: true, depthTest: false, depthWrite: false })); it.glass.frustumCulled = false; it.group.add(it.glass)
     }
-    it.obj = new CSS3DObject(node); cssScene.add(it.obj); items.push(it); return it
+    scene.add(it.group); items.push(it); return it
   }
   const nodes = Object.fromEntries([...stage.querySelectorAll('.win')].map(n => [n.dataset.win, n]))
   for (const k of ORDER) add(k, nodes[k], true)
   const pocket = add('pocket', document.getElementById('pocket')), dockItem = add('dock', dock), by = Object.fromEntries(items.map(i => [i.key, i]))
-  const cssEl = css.domElement; cssEl.style.position = 'absolute'; cssEl.style.inset = 0; cssEl.style.overflow = 'clip' // 'hidden' can still be scrolled by focus, which slides the text off its glass
-   stage.append(cssEl)
 
   let W = 0, H = 0, phone = false, focused = null, focal = 1, dpr = Math.min(devicePixelRatio, 1.5), visible = true, frame = 0, prev = 0, maxYaw = 5
   const look = { x: 0, y: 0, tx: 0, ty: 0 }
@@ -99,7 +97,7 @@ export async function start({ calm, fail, landed }) {
       const k = it.key, i = ORDER.indexOf(k); let to
       if (phone) {
         const off = clamp(i - ORDER.indexOf(focused || 'kestrel'), -2, 2), s = fit(it.el.offsetHeight) // neighbours peek in by a few pixels
-        to = i < 0 ? { ...LAPTOP } : { az: Math.atan(off * (W / 2 + 186 * s * 1.2 - 10) / focal) * 180 / Math.PI, el: Math.atan(22 / focal) * 180 / Math.PI - 2.5, d: focal * PX, s, a: [1, .55, 0][Math.abs(off)] }
+        to = i < 0 ? { ...LAPTOP } : { az: Math.atan(off * (W / 2 + 186 * s - 6) / focal) * 180 / Math.PI, el: Math.atan(22 / focal) * 180 / Math.PI - 2.5, d: focal * PX, s, a: [1, .55, 0][Math.abs(off)] }
       } else if (k === 'dock') to = { az: 0, el: focused ? -24 : -17.2, d: 1.0, s: .54, a: 1 }
       else if (k === 'pocket') to = !focused || focused === 'kestrel' ? { az: focused ? 21 : 16.2, el: focused ? -3.5 : -4.4, d: 1.22, s: focused ? .8 : .66, a: 1 } : { az: 12, el: -10, d: 1.6, s: .4, a: 0 }
       else if (!focused) to = HOME[k]
@@ -115,6 +113,18 @@ export async function start({ calm, fail, landed }) {
     if (phone) { const b = dock.querySelector('[aria-pressed=true]'); b && dock.scrollTo({ left: b.offsetLeft - W / 2 + 38, behavior: calm ? 'auto' : 'smooth' }) }
     measure()
   }
+  /* Each window gets one flat transform with the whole perspective worked out. Nested 3D layers (CSS3DRenderer) break drawing and touch in Safari. */
+  function placeHtml() {
+    view.multiplyMatrices(toScreen, camera.projectionMatrix).multiply(camera.matrixWorldInverse)
+    for (const it of items) {
+      const st = it.el.style, a = it.now.a; if (it === dockItem && phone) continue
+      st.display = a > .01 ? '' : 'none'; if (a <= .01) continue
+      const e = m.multiplyMatrices(view, it.group.matrixWorld).elements, n = v => (v / e[15]).toFixed(8), x = e[12] / e[15], y = e[13] / e[15]
+      // phones: plain 2D, the same position and size without the slight keystone, so no browser can get drawing or touch wrong
+      st.transform = phone ? `matrix(${n(e[0] - x * e[3])},${n(e[1] - y * e[3])},${n(x * e[7] - e[4])},${n(y * e[7] - e[5])},${x.toFixed(2)},${y.toFixed(2)}) translate(-50%,-50%)` : `matrix3d(${n(e[0])},${n(e[1])},0,${n(e[3])},${n(-e[4])},${n(-e[5])},0,${n(-e[7])},0,0,1,0,${n(e[12])},${n(e[13])},0,1) translate(-50%,-50%)`
+      st.opacity = a < .995 ? a.toFixed(3) : ''; st.zIndex = Math.round(400 - it.now.d * 100) + (it.key === focused)
+    }
+  }
   function measure() {
     for (const it of items) if (it.glass) { const w = it.el.offsetWidth, h = it.el.offsetHeight; if (w) { it.size = [w, h]; if (it.key === focused) it.to.s = fit(h); it.u.uRadius.value = parseFloat(getComputedStyle(it.el).borderRadius) || 22; if (calm || !it.sized) { it.u.uSize.value.set(w, h); it.sized = true } } }
     wake()
@@ -127,9 +137,9 @@ export async function start({ calm, fail, landed }) {
     focal = phone ? H / 2 / Math.tan(rad(31)) : Math.min(W / 2 / Math.tan(rad(40)), H / 2 / Math.tan(rad(25)))
     camera.fov = 2 * Math.atan(H / 2 / focal) * 180 / Math.PI; camera.aspect = W / H; camera.updateProjectionMatrix()
     maxYaw = phone ? 1.2 : clamp(53 - Math.atan(W / 2 / focal) * 180 / Math.PI, 0, 3.2)
-    gl.setPixelRatio(dpr); gl.setSize(W, H, false); css.setSize(W, H)
+    gl.setPixelRatio(dpr); gl.setSize(W, H, false); toScreen.set(W / 2, 0, 0, W / 2, 0, -H / 2, 0, H / 2, 0, 0, 1, 0, 0, 0, 0, 1)
     if (phone !== was || !dock.parentNode) { // on a phone the dock is an ordinary bar at the bottom
-      if (phone) { cssScene.remove(dockItem.obj); dock.removeAttribute('style'); desk.append(dock); if (!focused) focused = 'kestrel' } else { cssScene.add(dockItem.obj); dock.style.position = 'absolute'; if (was) focused = null }
+      if (phone) { dock.removeAttribute('style'); desk.append(dock); if (!focused) focused = 'kestrel' } else { stage.append(dock); if (was) focused = null }
     }
     arrange(); paint()
   }
@@ -172,7 +182,7 @@ export async function start({ calm, fail, landed }) {
     const moving = step(Math.min(raw || 1 / 60, 1 / 30)); items.forEach(place)
     const yaw = -look.x * maxYaw, pitch = look.y * (phone ? 1 : 1.4) // turn the head a little, and shift it: near things slide against far ones
     camera.position.set(eye.x + look.x * .015, eye.y + look.y * .008, eye.z); camera.rotation.set(rad((phone ? -2.5 : -3.6) + pitch), rad(yaw), 0, 'YXZ')
-    gl.render(scene, camera); css.render(cssScene, camera); api.frames++
+    gl.render(scene, camera); placeHtml(); api.frames++
     if (moving && visible) { prev = now; frame = requestAnimationFrame(draw) } else { prev = 0; landed() }
   }
   function wake() { if (!frame && visible && !dead) frame = requestAnimationFrame(draw) }
@@ -180,7 +190,7 @@ export async function start({ calm, fail, landed }) {
   function stop(why) { // back to the plain page
     dead = true; cancelAnimationFrame(frame); ro.disconnect(); io.disconnect()
     for (const it of items) { it.el.removeAttribute('style'); it.el.inert = false; it.el.classList.remove('is-focus'); stage.append(it.el) }
-    cssEl.remove(); gl.dispose(); fail(why)
+    gl.dispose(); fail(why)
   }
 
   /* input */
@@ -216,7 +226,7 @@ export async function start({ calm, fail, landed }) {
   resize()
   items.forEach((it, i) => { it.wait = calm ? 0 : .45 + (it.key === 'kestrel' ? 0 : .07 * (i + 1)); if (calm) it.now = { ...it.to } })
   for (const t of [day, night, dayBlur, nightBlur, map]) { gl.initTexture(t); await new Promise(requestAnimationFrame) } // upload before anything moves
-  await gl.compileAsync(scene, camera); items.forEach(place); gl.render(scene, camera); css.render(cssScene, camera); await new Promise(requestAnimationFrame)
+  await gl.compileAsync(scene, camera); items.forEach(place); gl.render(scene, camera); placeHtml(); await new Promise(requestAnimationFrame)
   ro.observe(desk); io.observe(desk); wake()
   return api
 }

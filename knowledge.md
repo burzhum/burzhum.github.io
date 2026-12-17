@@ -55,5 +55,7 @@ Never weaken, skip, or edit either gate. Never add the client's name, its locati
 
 - `overflow: hidden` plus rounded corners on an element placed in 3D makes clicks fall through it. Round the image or video itself.
 - Use `overflow: clip`, not `hidden`, on the stage: focus can scroll a hidden container and slide the text off its glass.
+- Never nest CSS 3D layers (no `CSS3DRenderer`): it breaks in Safari. Each window gets one worked-out transform in `placeHtml()`, plain 2D on phones.
+- Test in Safari's and Firefox's engines (Playwright WebKit and Firefox) before every push that touches the desk. `npm run qa` is Chrome only.
 - Desk clips (`*-s.mp4`) are 12 fps footage stored at 60 fps on purpose. A low-rate video slows the whole page to 30 fps.
 - Details: `learnings/2026-12-17-spatial-desk-traps.md`.

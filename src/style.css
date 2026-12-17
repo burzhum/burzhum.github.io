@@ -90,7 +90,8 @@ a { color: inherit; }
 #pocket { display: none; }
 
 /* 3D placement: WebGL draws the glass, so the HTML itself is see-through */
-.spatial #stage { overflow: clip; }
+.spatial #stage { overflow: clip; isolation: isolate; }
+.spatial #stage > * { position: absolute; left: 0; top: 0; transform-origin: 0 0; user-select: none; -webkit-user-select: none; }
 .spatial .win { background: none; }
 .flying :is(.win, #pocket, #dock) { will-change: transform, opacity; } /* stops text being redrawn at every size on the way; sharp again on landing */
 .spatial .win.main { width: 600px; }
@@ -223,6 +224,7 @@ figcaption, .fine { color: var(--soft); font-size: 15px; margin-top: 16px; }
 @media (max-width: 760px) {
   .top nav a:first-child { display: none; }
   .top { padding: 10px; }
+  .sub { display: none; }
   .top a, #shift { padding: 0 12px; font-size: 13.5px; }
   .walk, .result, .intro, #career > li, .pairs > div { grid-template-columns: minmax(0, 1fr); }
   .intro img { max-width: 220px; }
