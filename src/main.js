@@ -10,7 +10,7 @@ let room = null // set once the 3D room is running
 let land; const landed = new Promise(r => { land = r }) // videos wait until the windows have landed: decoding during the flight costs frames
 
 /* videos: load and play only while visible; with reduced motion they wait for the visitor to press play. Never the browser's own player controls. */
-const start = v => v.play().catch(() => { if (v.pill && v.seen && v.paused) v.pill.hidden = false }) // refused, e.g. low power mode
+const start = v => v.aside || v.play().catch(() => { if (v.pill && v.seen && v.paused) v.pill.hidden = false }) // refused, e.g. low power mode
 const seen = new IntersectionObserver(es => es.forEach(({ target: v, isIntersecting }) => {
   v.seen = isIntersecting; if (isIntersecting && !v.src) landed.then(() => { v.src ||= v.dataset.src })
   if (!isIntersecting) v.pause()
@@ -21,15 +21,43 @@ $$('video').forEach(v => { v.style.background = `url(${v.poster}) center / cover
 }) // never an empty box if a phone refuses to play
 
 /* case study clips: tap, Enter or Space pauses and plays; a small button shows only while stopped */
-for (const v of $$('.case video')) {
+for (const v of $$('#surface video')) {
   const box = document.createElement('div'), pill = v.pill = document.createElement('button')
-  const toggle = () => { v.want = v.paused; if (!v.want) return v.pause(); v.src ||= v.dataset.src; start(v) }
+  const toggle = () => { v.want = v.paused; v.aside = false; if (!v.want) return v.pause(); v.src ||= v.dataset.src; start(v) }
   box.className = 'clip'; pill.className = 'btn'; pill.type = 'button'; pill.textContent = 'Play clip'; pill.hidden = !calm
   v.before(box); box.append(v, pill); v.tabIndex = 0; v.setAttribute('role', 'button'); v.setAttribute('aria-label', `${v.getAttribute('aria-label')}. Press to pause or play`)
   for (const b of [v, pill]) b.addEventListener('click', toggle)
   v.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle() } })
   v.addEventListener('play', () => { if (document.activeElement === pill) v.focus({ preventScroll: true }); pill.hidden = true })
 }
+
+/* one job crosses the desk: scrolling moves the phone, the screen and the report. Each stop is [x, y, scale, lean], x and y as a share of the window */
+const job = $('.job'), steps = $$('.step', job), roomy = matchMedia('(min-width: 1000px) and (min-height: 560px) and (prefers-reduced-motion: no-preference)')
+const PATHS = [
+  ['.phone', [[0, 0, 1, -3], [-.17, .16, .7, -7], [-.15, .2, .62, -9], [-.15, .2, .62, -7]]],
+  ['.wide', [[.75, .1, 1, 9], [.02, -.03, 1, 0], [-.02, -.12, .8, -2], [-.01, -.13, .8, -2]]],
+  ['.report', [[.1, 1.1, 1, 16], [.1, 1.1, 1, 16], [.13, .01, 1, 3], [.14, .06, .84, 5]]],
+].map(([s, stops]) => [$(s, job), stops])
+let due = 0, shown = -1
+/* two clips decoding at once drops the scroll to 36 fps, so only the clip being talked about plays */
+const rest = out => PATHS.forEach(([prop], n) => { const v = $('video', prop); if (!v) return; v.aside = out(n); if (v.aside) v.pause(); else if (v.want && v.seen) landed.then(() => v.seen && start(v)) })
+function moveJob() {
+  due = 0
+  if (!roomy.matches) return
+  const p = Math.max(0, Math.min(2.999, -job.getBoundingClientRect().top / (job.offsetHeight - innerHeight) * 3)), i = Math.floor(p)
+  const t = Math.max(0, Math.min(1, (p - i - .3) / .6)), e = t * t * (3 - 2 * t) // rest at each stop, then glide
+  for (const [prop, stops] of PATHS) {
+    const [x, y, s, r] = stops[i].map((a, k) => a + (stops[i + 1][k] - a) * e)
+    prop.style.transform = `translate(-50%, -50%) translate(${x * Math.min(innerWidth, 2000)}px, ${y * innerHeight}px) rotate(${r}deg) scale(${s})`
+  }
+  const at = Math.round(i + e)
+  if (at !== shown) { shown = at; steps.forEach((step, n) => step.classList.toggle('now', n === at)); rest(n => n !== at) }
+}
+const queueJob = () => { due ||= requestAnimationFrame(moveJob) }
+function layJob() { job.classList.toggle('pinned', roomy.matches); if (!roomy.matches) for (const [prop] of PATHS) prop.style.transform = ''; shown = -1; rest(() => false); queueJob() }
+addEventListener('scroll', queueJob, { passive: true }); addEventListener('resize', queueJob); roomy.addEventListener('change', layJob); layJob()
+/* Tab to a clip that is still off the desk: go to the stop where it lies in the middle */
+job.addEventListener('focusin', e => { const n = PATHS.findIndex(([prop]) => prop.contains(e.target)); if (roomy.matches && e.target.matches(':focus-visible') && !steps[n].classList.contains('now')) scrollTo({ top: job.getBoundingClientRect().top + scrollY + n / 3 * (job.offsetHeight - innerHeight) + 2 }) })
 
 /* work, career and skills, from the same data as the live portfolio */
 const el = (tag, text = '', cls = '') => { const e = document.createElement(tag); e.textContent = text.replace(/\s*[—–]\s*/g, ', '); e.className = cls; return e }
@@ -55,7 +83,7 @@ const play = e => { e.classList.remove('play'); void e.offsetWidth; e.classList.
 const arrive = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { play(e.target); arrive.unobserve(e.target) } }), { threshold: .4 })
 function openApp(p, name) {
   const link = p.links?.[0], body = el('div', '', 'body'), foot = el('p', '', 'go')
-  body.append(el('h3', name), ...(p.desc ? [p.desc] : [p.problem, p.solution, p.impact]).map(t => el('p', t)), el('span', `Built with ${p.stack.join(', ')}`))
+  body.append(el('h3', name), ...(p.desc ? [el('p', p.desc)] : [['Problem', p.problem], ['What I built', p.solution], ['Result', p.impact]].map(([k, t]) => { const e = el('p', t); e.prepend(el('b', k)); return e })), el('span', `Built with ${p.stack.join(', ')}`))
   if (name === 'Kestrel') foot.append(Object.assign(el('a', 'Read the case study', 'btn'), { href: '#kestrel-case', onclick: () => sheet.close() }))
   if (link) foot.append(Object.assign(el('a', link.label, name === 'Kestrel' ? '' : 'btn'), { href: link.href, target: '_blank', rel: 'noopener' }))
   else foot.append(el('span', p.private ? 'Private. Demo on request.' : 'Runs on a private network, so this is a drawing, not a screenshot.'))
@@ -65,7 +93,7 @@ sheet.addEventListener('click', e => { if (e.target === sheet || e.target.closes
 for (const [title, note, list, cls] of [
   ['My own', 'Products and side projects. Open any of them.', publicTrack, 'own'],
   ['For clients', 'Sites built for other businesses, live on their own domains.', clientTrack, 'client'],
-  ['For a government hospital', 'Ten systems on a private network. The screens stay private, so here is what each one does.', enterpriseTrack, 'ward'],
+  ['For a government hospital', 'Ten systems on a private network. The screens stay private, so these are drawings. Open one for the problem, what I built and the result.', enterpriseTrack, 'ward'],
 ]) {
   const box = el('section', '', cls), ul = el('ul')
   for (const p of list) {

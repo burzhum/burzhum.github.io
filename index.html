@@ -101,69 +101,65 @@
   <nav id="dock" aria-label="Windows on the desk"></nav>
 </section>
 
-<article id="kestrel-case" class="case">
-  <header>
+<div id="surface">
+<article id="kestrel-case">
+  <header class="case">
     <p class="kicker">Case study</p>
     <h2>Kestrel: proof the work was done</h2>
-    <p class="lead">Company IT teams lose track of equipment in spreadsheets. A row says "serviced", but nobody can show who did it, what was checked, or who signed it off. I built a product where the proof writes itself.</p>
+    <p class="lead">Company IT teams lose track of equipment in spreadsheets. A row says "serviced", but nobody can show who did it, what was checked, or who signed it off. I built a product where the proof writes itself. Follow one job across the desk.</p>
   </header>
 
-  <section class="walk">
-    <div class="phone"><video muted loop playsinline preload="none" width="780" height="1560" poster="/media/kestrel-phone.webp" data-src="/media/kestrel-phone.mp4" aria-label="A technician completes a job in Kestrel on a phone"></video></div>
-    <ol>
-      <li><h3>The technician finishes the job on a phone</h3><p>Today's work is on the first screen. Each check is one tap: Ok, Fail or N/A. Nothing to type up later. Answers save as they go.</p></li>
-      <li><h3>Sent back means sent back</h3><p>If something is missing, the manager returns the job with a reason, and it goes to the top of the technician's list. In the clip, one came back because the "after" photo was missing.</p></li>
-      <li><h3>One button, off to approval</h3><p>The clip is one whole job: 12 checks, 3 readings, submitted.</p></li>
-    </ol>
-  </section>
-
-  <figure class="wide">
-    <video muted loop playsinline preload="none" width="1440" height="900" poster="/media/kestrel-desk.webp" data-src="/media/kestrel-desk.mp4" aria-label="A manager reviews and approves the same job on a computer"></video>
-    <figcaption>The same job on the manager's screen, reviewed and approved. Every asset, round and loan is in one place.</figcaption>
-  </figure>
-
-  <section class="result">
-    <div>
-      <h3>The report is already written</h3>
-      <p>Approve, and the PDF exists: who, what, when and every answer, with English and Malay headings. This is the real file from the job in the clip.</p>
-      <h3>Built to be trusted</h3>
-      <ul>
-        <li>Each customer's data sits in its own separate database.</li>
-        <li>Technicians, approvers and admins each have their own role.</li>
-        <li>React, Express and SQLite: small enough for one person to run properly.</li>
-      </ul>
-      <p><a class="btn" href="https://kestrel.kodira-works.com" target="_blank" rel="noopener">See Kestrel</a></p>
+  <div class="job">
+    <div class="scene">
+      <section class="step">
+        <div class="words"><h3>Done, on a phone</h3><p>Today's work is on the technician's first screen. Each check is one tap: Ok, Fail or N/A. Answers save as they go, so there is nothing to type up later.</p><p>The clip is one whole job: 12 checks, 3 readings, submitted.</p></div>
+        <div class="prop phone"><video muted loop playsinline preload="none" width="780" height="1560" poster="/media/kestrel-phone.webp" data-src="/media/kestrel-phone.mp4" aria-label="A technician completes a job in Kestrel on a phone"></video></div>
+      </section>
+      <section class="step">
+        <div class="words"><h3>Checked, by someone else</h3><p>The same job on the manager's screen, reviewed and approved. If something is missing, it goes back with a reason, to the top of the technician's list.</p></div>
+        <div class="prop wide"><video muted loop playsinline preload="none" width="1440" height="900" poster="/media/kestrel-desk.webp" data-src="/media/kestrel-desk.mp4" aria-label="A manager reviews and approves the same job on a computer"></video></div>
+      </section>
+      <section class="step">
+        <div class="words"><h3>Proven, on paper</h3><p>Approve, and the report exists: who, what, when and every answer, with English and Malay headings. This is the real file from the job in the clip.</p></div>
+        <img class="prop report" src="/media/kestrel-report.webp" width="1191" height="1684" loading="lazy" alt="Preventive maintenance report for PC-006, approved, with every check listed">
+      </section>
+      <section class="step">
+        <div class="words"><h3>Built to be trusted</h3><ul>
+          <li>Each customer's data sits in its own separate database.</li>
+          <li>Technicians, approvers and admins each have their own role.</li>
+          <li>React, Express and SQLite: small enough for one person to run properly.</li>
+        </ul></div>
+      </section>
     </div>
-    <img src="/media/kestrel-report.webp" width="1191" height="1684" loading="lazy" alt="Preventive maintenance report for PC-006, approved, with every check listed">
-  </section>
-  <p class="fine">Footage is the real product with a made-up company. Filmed 17 December 2026.</p>
-</article>
-
-<section id="me" class="case">
-  <div class="intro">
-    <div>
-      <h2>Twenty years of keeping things running</h2>
-      <p class="lead">Today I run service delivery for a 1,200-bed government hospital, and ship production software by directing AI agents. Architecture, operations, deployment and verification are mine.</p>
-      <p><a class="btn" href="mailto:asrul.hasni@gmail.com?subject=CV%20request%20from%20%5Byour%20company%5D&amp;body=Hi%20Asrul%2C%20I%20saw%20your%20site.%20Please%20send%20your%20full%20CV.">Request my CV</a></p>
-    </div>
-    <img src="/media/asrul.webp" alt="Asrul Hasni" width="640" height="640" loading="lazy">
   </div>
-  <ol id="career"></ol>
-  <h3>How I build</h3>
-  <dl class="pairs">
-    <div><dt>Architect</dt><dd>I define the system: data model, boundaries, how it can fail, where it will run.</dd></div>
-    <div><dt>Direct</dt><dd>AI agents write the code under instruction. I question every decision that matters.</dd></div>
-    <div><dt>Verify</dt><dd>Nothing ships on faith. Every page is opened, every role is tested, and the evidence goes in the report.</dd></div>
-    <div><dt>Operate</dt><dd>I run what I ship: monitoring, backups, alerts and incident response.</dd></div>
-  </dl>
-  <h3>Skills</h3>
-  <dl id="skills" class="pairs"></dl>
-</section>
+  <p class="case after"><a class="btn" href="https://kestrel.kodira-works.com" target="_blank" rel="noopener">See Kestrel</a><span class="fine">Footage is the real product with a made-up company. Filmed 17 December 2026.</span></p>
+</article>
 
 <section id="work" class="case">
   <h2>All the work</h2>
   <div id="index"></div>
   <dialog id="sheet"><button class="shut" type="button" aria-label="Close">×</button><div id="sheet-in"></div></dialog>
+</section>
+
+<section id="me" class="case">
+  <div class="book paper">
+    <div class="page">
+      <h2>Twenty years of keeping things running</h2>
+      <img class="photo" src="/media/asrul.webp" alt="Asrul Hasni" width="640" height="640" loading="lazy">
+      <p class="lead">Today I run service delivery for a 1,200-bed government hospital, and ship production software by directing AI agents. Architecture, operations, deployment and verification are mine.</p>
+      <p><a class="btn" href="mailto:asrul.hasni@gmail.com?subject=CV%20request%20from%20%5Byour%20company%5D&amp;body=Hi%20Asrul%2C%20I%20saw%20your%20site.%20Please%20send%20your%20full%20CV.">Request my CV</a></p>
+      <h3>How I build</h3>
+      <dl class="how">
+        <div><dt>Architect</dt><dd>I define the system: data model, boundaries, how it can fail, where it will run.</dd></div>
+        <div><dt>Direct</dt><dd>AI agents write the code under instruction. I question every decision that matters.</dd></div>
+        <div><dt>Verify</dt><dd>Nothing ships on faith. Every page is opened, every role is tested, and the evidence goes in the report.</dd></div>
+        <div><dt>Operate</dt><dd>I run what I ship: monitoring, backups, alerts and incident response.</dd></div>
+      </dl>
+    </div>
+    <div class="page"><h3>Where I have worked</h3><ol id="career"></ol></div>
+  </div>
+  <h3 class="shelf">Skills</h3>
+  <dl id="skills"></dl>
 </section>
 
 <footer class="case end">
@@ -172,6 +168,7 @@
   <p><a class="btn" href="mailto:asrul.hasni@gmail.com?subject=CV%20request%20from%20%5Byour%20company%5D&amp;body=Hi%20Asrul%2C%20I%20saw%20your%20site.%20Please%20send%20your%20full%20CV.">Request my CV</a></p>
   <p class="fine">Built by Asrul H.</p>
 </footer>
+</div>
 </main>
 <script type="module" src="/src/main.js"></script>
 </body>

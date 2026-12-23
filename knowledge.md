@@ -6,9 +6,10 @@ Read this before touching the repo. It is the rulebook for any AI agent working 
 
 Asrul's public portfolio, live at https://burzhum.github.io. This repo is **public**: everything committed here, including this file, is visible to anyone.
 
-- Design: "Sit at my desk" (Dec 2026). A rendered room with glass windows floating around a laptop, then a normal readable page. The previous design is git tag `site-2026`.
+- Design: "Sit at my desk" (Dec 2026). A rendered room with glass windows floating around a laptop, then the same desk carries on below it (`#surface`): one Kestrel job crosses the wood as you scroll, the apps lie on it as photo prints, and the career is an open notebook. The previous design is git tag `site-2026`.
 - Stack: plain JS + Vite + three.js. No framework. `src/room.js` = the 3D room and windows, `src/main.js` = page behaviour, `src/drawings.js` = the small drawings for apps without a public screen, `src/data/*` = career, skills and projects.
 - `bake/` models and renders the room picture (Sculta and Mitsuba, owner's laptop only, set `SCULTA` to the program path). Ship only the exported files in `public/room`. Sculta is GPL: never add it as a dependency.
+- `bake/desk.py` makes the seamless wood for `#surface` (`public/room/desk.webp`) from the room's walnut texture; the command is at the top of the file.
 - Without 3D graphics, or with `?flat`, the same page works as plain panels.
 
 ## Commands
@@ -61,4 +62,7 @@ Never weaken, skip, or edit either gate. Never add the client's name, its locati
 - Test in Safari's and Firefox's engines (Playwright WebKit and Firefox) before every push that touches the desk. `npm run qa` is Chrome only.
 - Clips: never use the `controls` attribute. `loop` alone is not enough: Safari's engine can stop at the end, so `main.js` restarts them (`v.want`).
 - Desk clips (`*-s.mp4`) are 12 fps footage stored at 60 fps on purpose. A low-rate video slows the whole page to 30 fps.
+- The Kestrel job (`.job`) is pinned and moved by scroll only on windows at least 1000 x 560 with motion allowed; everywhere else it is a plain stack. Its stops are `PATHS` in `src/main.js`. After moving one, check short, wide and 1000 px windows: positions follow the width, sizes follow the height.
+- Only the clip being talked about plays while the job is pinned (`v.aside`). Two clips decoding at once dropped the scroll to 36 fps.
+- `#surface` is dark; anything on paper needs the `.paper` colours or its text disappears into the wood.
 - Details: `learnings/2026-12-17-spatial-desk-traps.md`.
