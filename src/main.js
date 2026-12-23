@@ -140,7 +140,7 @@ shift.addEventListener('click', () => setShift(root.dataset.theme === 'day'))
 replay.addEventListener('click', () => { const had = document.activeElement === replay; setShift(true); room?.focus('ops'); if (had) hold.focus({ preventScroll: true }) })
 setOps('calm')
 
-/* dock */
+/* dock: the phone menu */
 const ICONS = {
   about: ['About', '#8a5a3c', '<circle cx="25" cy="19" r="6"/><path d="M13 38c2-8 6-11 12-11s10 3 12 11"/>'],
   kestrel: ['Kestrel', '#17324f', '<path d="M18 13v24M34 14 19 26l15 11"/>'],
@@ -152,9 +152,9 @@ const ICONS = {
   village: ['Village', '#2a6f68', '<path d="m11 25 14-12 14 12M15 23v14h20V23M22 37v-8h6v8"/>'],
   grotto: ['Grotto', '#5c4a7d', '<path d="M11 37c0-16 6-24 14-24s14 8 14 24M20 37c0-7 2-10 5-10s5 3 5 10"/>'],
 }
-Object.entries(ICONS).forEach(([key, [label, bg, art]], i, all) => {
-  const b = el('button'), x = i - (all.length - 1) / 2
-  b.type = 'button'; b.dataset.go = key; b.setAttribute('aria-pressed', 'false'); b.style.setProperty('--dy', `${-x * x * 1.1}px`); b.style.setProperty('--r', `${-x * 1.5}deg`)
+Object.entries(ICONS).forEach(([key, [label, bg, art]]) => {
+  const b = el('button')
+  b.type = 'button'; b.dataset.go = key; b.setAttribute('aria-pressed', 'false')
   b.innerHTML = `<svg viewBox="0 0 50 50" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="50" height="50" fill="${bg}" stroke="none"/>${art}</svg>${label}`
   $('#dock').append(b)
 })

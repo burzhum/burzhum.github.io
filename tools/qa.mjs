@@ -17,12 +17,12 @@ for (const [name, o] of Object.entries({ desktop: { width: 1366, height: 680 }, 
     await p.go(URL_, 1500); for (let i = 0; i < 40 && !(await state(p)); i++) await wait(250); await settle(p); writeFileSync(`${OUT}/${t}-day.png`, await p.shot())
     ok(`${t}: 3D running`, !!(await state(p))); const phone = (await state(p)).phone
     for (const k of KEYS) {
-      await p.ev(`document.querySelector('[data-go=${k}]').scrollIntoView({inline:'center',block:'nearest',behavior:'instant'})`); const b = await spot(p, `[data-go=${k}]`)
+      const door = phone ? `[data-go=${k}]` : `[data-win=${k}] .title`; if (phone) await p.ev(`document.querySelector('${door}').scrollIntoView({inline:'center',block:'nearest',behavior:'instant'})`); const b = await spot(p, door)
       if ((await state(p)).focused !== k) { await p.click(b.x, b.y); await wait(100); await settle(p) }
       const s = await state(p), links = await p.ev(`[...document.querySelectorAll('[data-win=${k}] :is(a,button:not(.title))')].filter(e=>e.getClientRects().length).length`), miss = []
       for (let i = 0; i < links; i++) { const r = await p.ev(`(()=>{const e=[...document.querySelectorAll('[data-win=${k}] :is(a,button:not(.title))')].filter(e=>e.getClientRects().length)[${i}],r=e.getBoundingClientRect(),q=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return q&&e.contains(q)?'':e.textContent.trim()||e.ariaLabel})()`); if (r) miss.push(r) }
-      const w = await p.ev(`(()=>{const r=document.querySelector('[data-win=${k}]').getBoundingClientRect(),h=document.querySelector('.top nav').getBoundingClientRect(),d=document.querySelector('[data-go=${k}]').getBoundingClientRect();return {l:r.left,r:innerWidth-r.right,top:r.top-h.bottom,dock:d.top-r.bottom}})()`)
-      ok(`${t}: ${k} opens, fits, all ${links} controls reachable`, b.hit && s.focused === k && !miss.length && w.l >= -2 && w.r >= -2 && w.top >= -4 && w.dock >= -4, JSON.stringify({ hit: b.hit, focused: s.focused, miss, w }))
+      const w = await p.ev(`(()=>{const r=document.querySelector('[data-win=${k}]').getBoundingClientRect(),h=document.querySelector('.top nav').getBoundingClientRect(),d=document.querySelector('[data-go=${k}]').getBoundingClientRect(),row=[...document.querySelectorAll('.mini .title')].map(e=>e.getBoundingClientRect()).sort((a,b)=>a.left-b.left);return {l:r.left,r:innerWidth-r.right,top:r.top-h.bottom,dock:${phone}?d.top-r.bottom:innerHeight-r.bottom,row:row.length,under:Math.min(99,...row.map(b=>r.top-b.bottom)),gap:Math.min(99,...row.slice(1).map((b,i)=>b.left-row[i].right)),px:Math.min(99,...row.map(b=>b.height/1.2))}})()`)
+      ok(`${t}: ${k} opens, fits, all ${links} controls reachable`, b.hit && s.focused === k && !miss.length && w.l >= -2 && w.r >= -2 && w.top >= -4 && w.dock >= -4 && w.row === (phone ? 0 : 6) && w.under >= 0 && w.gap >= 2, JSON.stringify({ hit: b.hit, focused: s.focused, miss, w }))
     }
     ok(`${t}: text layer never scrolled off its glass`, await p.ev(`['#desk','#stage'].every(s=>{const e=document.querySelector(s);e.scrollLeft=e.scrollTop=50;return !e.scrollLeft&&!e.scrollTop})`))
     if (!phone) { await key(p, 'Escape', 'Escape'); await settle(p); ok(`${t}: Esc returns to the desk`, (await state(p)).focused === null) }
@@ -56,10 +56,13 @@ for (const [name, o] of Object.entries({ desktop: { width: 1366, height: 680 }, 
 
 if (!ONLY) { // keyboard only, text contrast on the glass, copy rules
   const p = await open({ port: 9421, width: 1366, height: 680, args: GPU }); await p.go(URL_, 3500); await settle(p)
-  await p.ev(`document.querySelector('#dock button').focus()`); for (const _ of [1, 2]) await key(p, 'Tab', 'Tab'); await key(p, 'Enter', 'Enter'); await settle(p); ok('keyboard: Tab + Enter opens Operations', (await state(p)).focused === 'ops')
+  const at = () => p.ev(`(document.activeElement.closest('.win')||{dataset:{}}).dataset.win+' '+document.activeElement.className`)
+  await p.ev(`document.querySelector('[data-win=kodira] .title').focus()`); await key(p, 'Tab', 'Tab'); await key(p, 'Enter', 'Enter'); await settle(p); ok('keyboard: Tab + Enter opens the next small screen, focus stays with it', (await state(p)).focused === 'kilatos' && (await at()) === 'kilatos title', await at())
+  await p.ev(`document.querySelector('[data-win=kestrel] .title').focus()`); await key(p, 'Enter', 'Enter'); await settle(p); ok('keyboard: Kestrel opens from its place in the row', (await state(p)).focused === 'kestrel')
+  await p.ev(`document.querySelector('[data-win=ops] .title').focus()`); await key(p, 'Enter', 'Enter'); await settle(p); ok('keyboard: Enter opens Operations', (await state(p)).focused === 'ops')
   await p.ev(`document.querySelector('#replay').focus()`); await key(p, 'Enter', 'Enter'); await settle(p); ok('keyboard: focus lands on the hold button', await p.ev(`document.activeElement.id==='hold'`))
   await key(p, ' ', 'Space', 2900); await settle(p); ok('keyboard: holding Space restores', (await p.ev(`document.querySelector('[data-win=ops]').dataset.state+document.activeElement.id`)) === 'restoredreplay')
-  await key(p, 'Escape', 'Escape'); await settle(p); ok('keyboard: Esc keeps focus on the dock', await p.ev(`document.activeElement.dataset.go==='ops'`))
+  await key(p, 'Escape', 'Escape'); await settle(p); ok('keyboard: Esc keeps focus on that window', (await at()) === 'ops title', await at())
   for (const night of [false, true]) {
     await p.ev(`(document.documentElement.dataset.theme==='night')===${night}||document.querySelector('#shift').click()`); await settle(p); await p.ev(`document.querySelectorAll('.pad,.bar,#pocket').forEach(e=>e.style.visibility='hidden')`); await wait(200)
     const worst = {}

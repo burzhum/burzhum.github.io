@@ -81,9 +81,10 @@ a { color: inherit; }
 .quiet { justify-self: start; text-align: left; }
 .note { font-size: 13px; color: var(--gsoft); }
 
-/* dock */
+/* dock: phones only, on a desk the row of small screens is the menu */
+:root:not(.phone-mode) #dock { display: none; }
 #dock { display: flex; gap: 8px; }
-#dock button { display: grid; justify-items: center; gap: 5px; width: 76px; font-size: 12.5px; font-weight: 560; color: #fffaf2; text-shadow: 0 1px 5px #000c, 0 0 2px #000a; transform: translateY(var(--dy, 0)) rotate(var(--r, 0)); }
+#dock button { display: grid; justify-items: center; gap: 5px; width: 76px; font-size: 12.5px; font-weight: 560; color: #fffaf2; text-shadow: 0 1px 5px #000c, 0 0 2px #000a; }
 #dock svg { width: 50px; height: 50px; border-radius: 50%; box-shadow: 0 5px 14px #0005, inset 0 0 0 1px #fff5; transition: scale .18s; }
 #dock button:hover svg { scale: 1.1; }
 #dock [aria-pressed='true'] svg { box-shadow: 0 0 0 3px #fffaf2; }
@@ -93,13 +94,21 @@ a { color: inherit; }
 .spatial #stage { overflow: clip; isolation: isolate; }
 .spatial #stage > * { position: absolute; left: 0; top: 0; transform-origin: 0 0; user-select: none; -webkit-user-select: none; }
 .spatial .win { background: none; }
-.flying :is(.win, #pocket, #dock) { will-change: transform, opacity; } /* stops text being redrawn at every size on the way; sharp again on landing */
+.flying :is(.win, #pocket) { will-change: transform, opacity; } /* stops text being redrawn at every size on the way; sharp again on landing */
 .spatial .win.main { width: 600px; }
 .spatial .win.side { width: 318px; }
 .spatial .shotwin { width: 480px; }
 .spatial .shotwin:not(.is-focus) { width: 320px; height: 200px; border-radius: 18px; }
 .spatial:not(.phone-mode) .shotwin:not(.is-focus) img { border-radius: 18px; }
-.spatial .shotwin:not(.is-focus) :is(.bar, .pad) { display: none; }
+.spatial .shotwin:not(.is-focus) .pad { display: none; }
+/* small screens: the title bar becomes a name underneath. Kestrel takes the free place in the row, at the same size on screen */
+.mini { --name: 38px; }
+.main.mini { --name: 71px; border-radius: 34px; }
+.main.mini video { border-radius: 34px; }
+.mini .bar { position: absolute; top: 100%; left: 50%; translate: -50%; height: auto; padding: .15em 0 0; font-size: var(--name); line-height: 1.2; }
+.mini .title { font-size: 1em; text-shadow: 0 .05em .3em #000c, 0 0 .12em #000a; }
+.mini .bar > :not(.title) { display: none; }
+.mini:hover .title { text-decoration: underline; text-underline-offset: .15em; }
 .spatial .win:not(.is-focus) { cursor: pointer; }
 .spatial #pocket { display: block; width: 164px; border-radius: 26px; padding: 6px; background: #14110f; box-shadow: 0 18px 40px #0006, inset 0 0 0 1px #fff4; }
 #pocket video { border-radius: 20px; }
@@ -110,7 +119,7 @@ a { color: inherit; }
 .spatial.phone-mode .shotwin .pad { display: grid !important; }
 .phone-mode :is(.close.close, #pocket, .sub) { display: none !important; }
 .phone-mode #dock { position: absolute; z-index: 4; inset: auto 0 0; overflow-x: auto; padding: 12px 14px calc(10px + env(safe-area-inset-bottom)); gap: 2px; scrollbar-width: none; }
-.phone-mode #dock button { flex: none; transform: none; }
+.phone-mode #dock button { flex: none; }
 
 /* without 3D: same content as plain panels over a still of the room */
 :root:not(.spatial) #desk { height: auto; min-height: 100svh; }
@@ -118,7 +127,7 @@ a { color: inherit; }
 :root:not(.spatial) #desk { background: none; }
 :root:not(.spatial) main > :not(#desk) { background: var(--paper); box-shadow: 0 0 0 100vmax var(--paper); clip-path: inset(0 -100vmax); }
 :root:not(.spatial) #stage { position: relative; inset: auto; display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; max-width: 1240px; margin: auto; padding: 76px 16px 72px; align-items: start; }
-:root:not(.spatial) :is(#room, #dock, .close) { display: none; }
+:root:not(.spatial) :is(#room, .close) { display: none; }
 :root:not(.spatial) .side { grid-column: span 3; }
 :root:not(.spatial) .main { grid-column: span 6; }
 :root:not(.spatial) .shotwin { grid-column: span 4; }

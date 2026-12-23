@@ -56,6 +56,8 @@ Never weaken, skip, or edit either gate. Never add the client's name, its locati
 - `overflow: hidden` plus rounded corners on an element placed in 3D makes clicks fall through it. Round the image or video itself.
 - Use `overflow: clip`, not `hidden`, on the stage: focus can scroll a hidden container and slide the text off its glass.
 - Never nest CSS 3D layers (no `CSS3DRenderer`): it breaks in Safari. Each window gets one worked-out transform in `placeHtml()`, plain 2D on phones.
+- Desktop menu = the row of small screens, always visible; Kestrel takes the open project's place in it. The icon dock is for phones only.
+- Run browser checks that use the graphics chip one at a time: in parallel the page thinks the machine is slow and drops to the plain view.
 - Test in Safari's and Firefox's engines (Playwright WebKit and Firefox) before every push that touches the desk. `npm run qa` is Chrome only.
 - Clips: never use the `controls` attribute. `loop` alone is not enough: Safari's engine can stop at the end, so `main.js` restarts them (`v.want`).
 - Desk clips (`*-s.mp4`) are 12 fps footage stored at 60 fps on purpose. A low-rate video slows the whole page to 30 fps.

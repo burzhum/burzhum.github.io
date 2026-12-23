@@ -7,8 +7,8 @@ const PX = .00184 // metres per CSS pixel: text is about life size on screen
 const THUMBS = ['kodira', 'kilatos', 'zienz', 'aries', 'village', 'grotto'], ORDER = ['about', 'kestrel', 'ops', ...THUMBS]
 const LAPTOP = { az: 0, el: -26, d: .82, s: .12, a: 0 }
 /* where each window rests: azimuth and elevation in degrees, distance, scale, opacity */
-const HOME = { kestrel: { az: 0, el: -.8, d: 1.5, s: .89, a: 1 }, about: { az: -30.5, el: -.8, d: 1.5, s: .84, a: 1 }, ops: { az: 30.5, el: -.8, d: 1.5, s: .84, a: 1 } }
-THUMBS.forEach((k, i) => { HOME[k] = { az: (i - 2.5) * 7.2, el: 14.9, d: 1.75, s: .34, a: 1 } })
+const HOME = { kestrel: { az: 0, el: -2.2, d: 1.5, s: .89, a: 1 }, about: { az: -30.5, el: -2.2, d: 1.5, s: .84, a: 1 }, ops: { az: 30.5, el: -2.2, d: 1.5, s: .84, a: 1 } }
+THUMBS.forEach((k, i) => { HOME[k] = { az: (i - 2.5) * 7.2, el: 15.2, d: 1.75, s: .34, a: 1 } })
 
 const ROOM_V = `uniform mat4 uBake; varying vec4 vB; void main(){ vB = uBake * vec4(position, 1.); gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.); }`
 const ROOM_F = `uniform sampler2D uDay, uNight; uniform float uMix; varying vec4 vB;
@@ -57,7 +57,7 @@ export async function start({ calm, fail, landed }) {
   const map = Object.assign(new CanvasTexture(pic), { colorSpace: NoColorSpace, minFilter: LinearFilter, generateMipmaps: false })
   const paint = () => {
     const c = pic.getContext('2d')
-    c.drawImage(wall.image, 0, 0, 924, 600); map.needsUpdate = true; if (focused && !phone) return // the dock sits here while a window is open
+    c.drawImage(wall.image, 0, 0, 924, 600); map.needsUpdate = true; if (focused && !phone) return // an open window hangs in front of the words
     c.textAlign = 'center'; c.fillStyle = '#3b2319'
     c.font = "640 112px 'Bricolage Grotesque Variable'"; c.fillText(mix.to ? 'Night shift' : 'Day shift', 462, 190)
     c.font = "560 32px 'Inter Variable'"; c.fillText(`${new Date().toLocaleDateString('en-GB', { timeZone: 'Asia/Kuala_Lumpur', weekday: 'long', day: 'numeric', month: 'long' })}, Putrajaya`, 462, 246)
@@ -86,26 +86,26 @@ export async function start({ calm, fail, landed }) {
   }
   const nodes = Object.fromEntries([...stage.querySelectorAll('.win')].map(n => [n.dataset.win, n]))
   for (const k of ORDER) add(k, nodes[k], true)
-  const pocket = add('pocket', document.getElementById('pocket')), dockItem = add('dock', dock), by = Object.fromEntries(items.map(i => [i.key, i]))
+  add('pocket', document.getElementById('pocket')); const by = Object.fromEntries(items.map(i => [i.key, i]))
 
   let W = 0, H = 0, phone = false, focused = null, focal = 1, dpr = Math.min(devicePixelRatio, 1.5), visible = true, frame = 0, prev = 0, maxYaw = 5
   const look = { x: 0, y: 0, tx: 0, ty: 0 }
 
-  const fit = h => phone ? Math.min(W * .92 / 372, 1.35, (H - 176) / h) : Math.min(1, 450 / h) // never under the header or the dock
+  const fit = h => phone ? Math.min(W * .92 / 372, 1.35, (H - 176) / h) : Math.min(1, 450 / h) // never under the header, the row of small screens or the phone menu
   function arrange() {
     items.forEach(it => {
       const k = it.key, i = ORDER.indexOf(k); let to
       if (phone) {
         const off = clamp(i - ORDER.indexOf(focused || 'kestrel'), -2, 2), s = fit(it.el.offsetHeight) // neighbours peek in by a few pixels
         to = i < 0 ? { ...LAPTOP } : { az: Math.atan(off * (W / 2 + 186 * s - 6) / focal) * 180 / Math.PI, el: Math.atan(22 / focal) * 180 / Math.PI - 2.5, d: focal * PX, s, a: [1, .55, 0][Math.abs(off)] }
-      } else if (k === 'dock') to = { az: 0, el: focused ? -24 : -17.2, d: 1.0, s: .54, a: 1 }
-      else if (k === 'pocket') to = !focused || focused === 'kestrel' ? { az: focused ? 21 : 16.2, el: focused ? -3.5 : -4.4, d: 1.22, s: focused ? .8 : .66, a: 1 } : { az: 12, el: -10, d: 1.6, s: .4, a: 0 }
+      } else if (k === 'pocket') to = !focused || focused === 'kestrel' ? { az: focused ? 21 : 16.2, el: focused ? -8.5 : -5.8, d: 1.22, s: focused ? .8 : .66, a: 1 } : { az: 12, el: -10, d: 1.6, s: .4, a: 0 }
       else if (!focused) to = HOME[k]
-      else if (k === focused) to = { az: 0, el: -2, d: 1.32, s: 1, a: 1 }
-      else if (k === 'kestrel') to = THUMBS.includes(focused) ? { az: 0, el: 4, d: 2.2, s: .6, a: 0 } : { ...HOME[focused], d: 1.75, s: .5, a: .32 } // takes the empty seat
-      else to = { ...HOME[k], d: HOME[k].d + .3, a: THUMBS.includes(k) ? 0 : .5 }
+      else if (k === focused) to = { az: 0, el: -7, d: 1.32, s: 1, a: 1 }
+      else if (k === 'kestrel') to = THUMBS.includes(focused) ? { ...HOME[focused], s: .34 * 320 / 600 } : { ...HOME[focused], d: 1.75, s: .5, a: .5 } // takes the empty seat
+      else to = THUMBS.includes(k) ? HOME[k] : { ...HOME[k], d: HOME[k].d + .3, a: .5 }
       it.to = to; it.glass && (it.glass.renderOrder = k === focused ? 2 : 1)
       it.el.classList.toggle('is-focus', k === focused || (phone && k === 'kestrel' && !focused))
+      it.el.classList.toggle('mini', !phone && k !== focused && (THUMBS.includes(k) || (k === 'kestrel' && THUMBS.includes(focused))))
       if (i >= 0) it.el.inert = phone && to.a < 1
     })
     const active = focused || (phone ? 'kestrel' : null)
@@ -117,7 +117,7 @@ export async function start({ calm, fail, landed }) {
   function placeHtml() {
     view.multiplyMatrices(toScreen, camera.projectionMatrix).multiply(camera.matrixWorldInverse)
     for (const it of items) {
-      const st = it.el.style, a = it.now.a; if (it === dockItem && phone) continue
+      const st = it.el.style, a = it.now.a
       st.display = a > .01 ? '' : 'none'; if (a <= .01) continue
       const e = m.multiplyMatrices(view, it.group.matrixWorld).elements, n = v => (v / e[15]).toFixed(8), x = e[12] / e[15], y = e[13] / e[15]
       // phones: plain 2D, the same position and size without the slight keystone, so no browser can get drawing or touch wrong
@@ -138,9 +138,7 @@ export async function start({ calm, fail, landed }) {
     camera.fov = 2 * Math.atan(H / 2 / focal) * 180 / Math.PI; camera.aspect = W / H; camera.updateProjectionMatrix()
     maxYaw = phone ? 1.2 : clamp(53 - Math.atan(W / 2 / focal) * 180 / Math.PI, 0, 3.2)
     gl.setPixelRatio(dpr); gl.setSize(W, H, false); toScreen.set(W / 2, 0, 0, W / 2, 0, -H / 2, 0, H / 2, 0, 0, 1, 0, 0, 0, 0, 1)
-    if (phone !== was || !dock.parentNode) { // on a phone the dock is an ordinary bar at the bottom
-      if (phone) { dock.removeAttribute('style'); desk.append(dock); if (!focused) focused = 'kestrel' } else { stage.append(dock); if (was) focused = null }
-    }
+    if (phone) focused ||= 'kestrel'; else if (was) focused = null
     arrange(); paint()
   }
 
@@ -189,7 +187,7 @@ export async function start({ calm, fail, landed }) {
   let dead = false
   function stop(why) { // back to the plain page
     dead = true; cancelAnimationFrame(frame); ro.disconnect(); io.disconnect()
-    for (const it of items) { it.el.removeAttribute('style'); it.el.inert = false; it.el.classList.remove('is-focus'); stage.append(it.el) }
+    for (const it of items) { it.el.removeAttribute('style'); it.el.inert = false; it.el.classList.remove('is-focus', 'mini'); stage.append(it.el) }
     gl.dispose(); fail(why)
   }
 
@@ -202,7 +200,7 @@ export async function start({ calm, fail, landed }) {
   dock.addEventListener('click', e => { const b = e.target.closest('button'); if (b) focus(b.dataset.go) })
   addEventListener('keydown', e => {
     if (dead || phone || e.key !== 'Escape' || !focused) return
-    const was = focused, inside = by[was].el.contains(document.activeElement); focus(null); if (inside) dock.querySelector(`[data-go=${was}]`).focus({ preventScroll: true })
+    const el = by[focused].el, inside = el.contains(document.activeElement); focus(null); if (inside) el.querySelector('.title').focus({ preventScroll: true })
   })
   if (!calm) {
     addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && visible && !phone) { look.tx = clamp(e.clientX / W * 2 - 1, -1, 1); look.ty = clamp(1 - e.clientY / H * 2, -1, 1); wake() } }, { passive: true })
