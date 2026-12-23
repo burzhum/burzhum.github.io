@@ -8,7 +8,8 @@ const CHROME = process.env.CHROME || 'C:/Program Files/Google/Chrome/Application
 
 export async function open({ port, width, height, dpr = 1, mobile = false, args = [], scheme = 'light' }) {
   const dir = mkdtempSync(join(tmpdir(), 'cdp-'))
-  const proc = spawn(CHROME, ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${dir}`, '--no-first-run', '--hide-scrollbars', ...args, 'about:blank'], { stdio: 'ignore' })
+  const proc = spawn(CHROME, ['--headless=new', '--do-not-de-elevate', `--remote-debugging-port=${port}`, `--user-data-dir=${dir}`, '--no-first-run', '--hide-scrollbars', ...args, 'about:blank'], { stdio: 'ignore' })
+  // Without --do-not-de-elevate, an elevated shell makes Chrome relaunch itself, so proc.kill() misses the real browser.
   process.setMaxListeners(0); process.on('exit', () => proc.kill())
   let page
   for (let i = 0; i < 60 && !page; i++) { await wait(300); try { page = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find(t => t.type === 'page') } catch { /* starting */ } }
