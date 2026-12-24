@@ -59,6 +59,17 @@ addEventListener('scroll', queueJob, { passive: true }); addEventListener('resiz
 /* Tab to a clip that is still off the desk: go to the stop where it lies in the middle */
 job.addEventListener('focusin', e => { const n = PATHS.findIndex(([prop]) => prop.contains(e.target)); if (roomy.matches && e.target.matches(':focus-visible') && !steps[n].classList.contains('now')) scrollTo({ top: job.getBoundingClientRect().top + scrollY + n / 3 * (job.offsetHeight - innerHeight) + 2 }) })
 
+/* the outage: the map shows the step being read. One letter per step: weak or unsteady, down (x), cut off, back (ok), gone, hidden */
+const FAULTS = { records: 'wxxooo', emergency: 'wxccco', pathology: 'wxccco', imaging: 'wxccwo', critical: 'wxccwo', loop: 'hxxggg' }
+const SAYS = { w: 'unsteady', x: 'down', c: 'cut off', o: 'working', g: 'removed', h: '' }
+const stages = $$('.stages li')
+function showStage(n) {
+  stages.forEach((li, i) => li.classList.toggle('now', i === n))
+  for (const [k, s] of Object.entries(FAULTS)) { const g = $(`[data-n=${k}]`); g.dataset.s = s[n]; $('.state', g).textContent = k === 'loop' && s[n] === 'x' ? 'looping' : SAYS[s[n]] }
+}
+const reading = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) showStage(stages.indexOf(e.target)) }), { rootMargin: matchMedia('(max-width: 860px)').matches ? '-74% 0px -25%' : '-55% 0px -44%' }) // lower on phones, where the map covers the top half
+stages.forEach(li => reading.observe(li)); showStage(0)
+
 /* work, career and skills, from the same data as the live portfolio */
 const el = (tag, text = '', cls = '') => { const e = document.createElement(tag); e.textContent = text.replace(/\s*[—–]\s*/g, ', '); e.className = cls; return e }
 const SHOTS = { Kestrel: 'kestrel-desk', KilatOS: 'site-kilatos', 'hiddengrotto.org': 'site-grotto', 'Village Community Platform': 'site-kampungku', 'Aries Engineering': 'site-aries', 'Zienz Tech': 'site-zienz', 'Kodira Works': 'site-kodira' }
@@ -116,12 +127,12 @@ for (const s of skills) {
 
 /* operations panel */
 const ops = $('[data-win=ops]'), log = $('#ops-log'), hold = $('#hold'), replay = $('#replay'), say = $('#say')
-const CALM = [['02:14', 'Ransomware on shared drives. Source isolated, no server compromised.'], ['07:03', 'Core switch loop contained the same day.'], ['09:52', 'Backups done: 18+ TB.']]
-const STEPS = [['04:50', 'Continuity plan running.'], ['08:30', 'Critical-care systems back.'], ['12:15', 'Imaging back.'], ['16:11', 'Patient records back. All clear.']]
+const CALM = [['Threat', 'Ransomware on shared drives. Source isolated, no server compromised.'], ['Loop', 'Core switch loop contained the same day.'], ['Backup', '18+ TB, done.']]
+const STEPS = [['12:30', 'Continuity plan running.'], ['Then', 'Loop found and removed.'], ['Then', 'Patient records back.'], ['00:00', 'Imaging and critical care back. All clear.']] // from the incident report, which gives only the first and last time
 const line = ([t, s], cls) => { const li = el('li'); li.append(el('time', t), el('span', s, cls)); return li }
 const TEXT = {
-  calm: ['99.90%', 'availability', '', 'Replay the night it all went down'],
-  outage: ['DOWN', 'whole network, 04:41', 'Network outage. Hold the restore button to bring it back.', ''],
+  calm: ['99.90%', 'availability target', '', 'Replay the day it all went down'],
+  outage: ['DOWN', 'whole network, 12:30', 'Network outage. Hold the restore button to bring it back.', ''],
   restored: ['11.5 h', 'to full service', 'Restored in 11.5 hours.', 'Play it again'],
 }
 function setOps(state) {
@@ -129,7 +140,7 @@ function setOps(state) {
   ops.dataset.state = state; hold.hidden = state !== 'outage'; replay.hidden = state === 'outage'; hold.style.setProperty('--p', 0)
   $('#ops-num').textContent = num; $('#ops-label').textContent = label; say.textContent = spoken; replay.textContent = again
   if (state === 'calm') log.replaceChildren(...CALM.map(l => line(l)))
-  if (state === 'outage') log.replaceChildren(line(['04:41', 'Hospital-wide network outage.'], 'bad'))
+  if (state === 'outage') log.replaceChildren(line(['12:30', 'Hospital-wide network outage.'], 'bad'))
   room?.ops(state)
 }
 let p = 0, holding = false, running = false, last = 0

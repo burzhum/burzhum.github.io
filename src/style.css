@@ -73,7 +73,7 @@ a { color: inherit; }
 .big b { font: 34px/1.1 var(--mono); letter-spacing: -.04em; white-space: nowrap; }
 .big span { color: var(--gsoft); font-size: 14px; }
 #ops-log { list-style: none; padding: 0; display: grid; gap: 8px; font-size: 14px; line-height: 1.4; min-height: 176px; align-content: start; }
-#ops-log li { display: grid; grid-template-columns: 46px 1fr; }
+#ops-log li { display: grid; grid-template-columns: 56px 1fr; }
 #ops-log time { font: 12.5px/1.55 var(--mono); color: var(--gsoft); }
 #ops-log .bad { color: #ffd0c2; font-weight: 560; }
 .lamp { width: 10px; height: 10px; margin-right: 8px; border-radius: 50%; background: #7fd694; }
@@ -178,6 +178,38 @@ a { color: inherit; }
 .clip .btn[hidden] { display: none; }
 video::-webkit-media-controls-start-playback-button { display: none; -webkit-appearance: none; }
 .btn { display: inline-block; background: var(--accent); color: var(--on-accent); border-radius: 99px; padding: 11px 24px; font-weight: 600; text-decoration: none; }
+/* the outage: one big sheet of paper, the network drawn on it, and the steps beside it */
+.plan { margin-top: 56px; padding: clamp(28px, 5vw, 64px); border-radius: 4px; box-shadow: 0 34px 50px -8px #000b; }
+.follow { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 72px); }
+.board { position: sticky; top: max(84px, 50vh - 270px); align-self: start; background: var(--paper); }
+.map { display: block; width: 100%; font: 600 15px var(--body, inherit); text-anchor: middle; fill: var(--ink); }
+.map rect { fill: #fffdf8; stroke: var(--s, var(--ink)); stroke-width: 2.5; transition: stroke .4s; }
+.map path, .map ellipse { fill: none; stroke: var(--s, var(--ink)); stroke-width: 4; stroke-linecap: round; transition: stroke .4s, opacity .4s; }
+.map .state { font-size: 14px; fill: var(--s); }
+.map .core rect { fill: var(--ink); } .map .core text { fill: #fffdf8; }
+.map g { transition: opacity .4s; }
+.map [data-s=w] { --s: #8a5a00; } .map [data-s=x] { --s: #b3261e; } .map [data-s=c] { --s: #6b5f54; } .map [data-s=o] { --s: #1c6b45; } .map [data-s=g] { --s: #6b5f54; }
+.map [data-s=w] path { stroke-dasharray: 14 9; }
+.map [data-s=x] path { stroke-dasharray: 3 11; }
+.map [data-s=c] path { opacity: .16; }
+.map [data-s=g] :is(path, ellipse) { opacity: 0; } .map [data-s=g] rect { stroke-dasharray: 5 6; }
+.map [data-s=h] { opacity: 0; }
+.map [data-n=loop] ellipse { stroke-dasharray: 26 14; }
+.map [data-n=loop][data-s=x] ellipse { animation: circle 1.6s linear infinite; }
+@keyframes circle { to { stroke-dashoffset: -40; } }
+.stages { list-style: none; margin: 0; padding: 0; }
+.stages li { min-height: 46vh; display: flex; flex-direction: column; justify-content: center; align-items: start; }
+.stages li:is(:first-child, :last-child) { min-height: 52vh; }
+.stages h3 { font-size: clamp(24px, 2.2vw, 30px); }
+.stages p, .three p, .after-it p { color: var(--soft); margin-top: 10px; }
+.call { order: -1; margin-bottom: 8px; color: var(--accent); font-size: 15px; font-weight: 620; }
+.plan > h3 { margin-top: 48px; padding-top: 36px; border-top: 1px solid var(--line); }
+.three, .after-it { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 36px; }
+.three { list-style: none; margin: 22px 0 0; padding: 0; }
+.three b { font: 620 19px/1.25 var(--display); }
+.after-it { margin-top: 36px; padding-top: 36px; border-top: 1px solid var(--line); }
+.after-it h3 { font-size: 20px; }
+
 /* all the work: photo prints on the desk, and drawings for what has to stay private. Each opens as a window */
 #index { margin-top: 48px; display: grid; gap: 72px; }
 #index section > h3 { font-size: 34px; }
@@ -293,6 +325,15 @@ video::-webkit-media-controls-start-playback-button { display: none; -webkit-app
   .page { padding-right: clamp(50px, 8vw, 80px); }
   .page:last-child { padding-top: 0; }
 }
+@media (max-width: 860px) {
+  .follow, .three, .after-it { grid-template-columns: minmax(0, 1fr); }
+  .follow { gap: 0; }
+  .board { top: 0; z-index: 1; padding: 14px 0 12px; border-bottom: 1px solid var(--line); }
+  .map { max-width: 340px; margin: auto; font-size: 18px; }
+  .map .state { font-size: 16px; }
+  .stages li, .stages li:is(:first-child, :last-child) { min-height: 38vh; }
+}
+@media (max-width: 860px) and (max-height: 500px) { .board { position: static; } } /* a phone on its side has no room for both */
 @media (max-width: 760px) {
   .top nav a:first-child { display: none; }
   .top { padding: 10px; }

@@ -56,11 +56,11 @@
     <article class="win side" data-win="ops" data-state="calm">
       <div class="bar"><button class="title" type="button">Operations</button><span class="lamp" aria-hidden="true"></span><button class="close" type="button" aria-label="Back to the desk">×</button></div>
       <div class="pad">
-        <p class="big"><b id="ops-num">99.90%</b><span id="ops-label">availability</span></p>
+        <p class="big"><b id="ops-num">99.90%</b><span id="ops-label">availability target</span></p>
         <ol id="ops-log"></ol>
         <button id="hold" type="button" hidden>Hold to restore</button>
-        <button id="replay" class="quiet" type="button">Replay the night it all went down</button>
-        <p class="note">Real incidents. Clock times and order are illustrative.</p>
+        <button id="replay" class="quiet" type="button">Replay the day it all went down</button>
+        <p class="note">Real incidents. <a href="#outage-case">How it was fixed</a></p>
         <p class="vh" id="say" role="status"></p>
       </div>
     </article>
@@ -133,6 +133,46 @@
     </div>
   </div>
   <p class="case after"><a class="btn" href="https://kestrel.kodira-works.com" target="_blank" rel="noopener">See Kestrel</a><span class="fine">Footage is the real product with a made-up company. Filmed 17 December 2026.</span></p>
+</article>
+
+<article id="outage-case" class="case">
+  <p class="kicker">Case study</p>
+  <h2>The day a hospital lost its network</h2>
+  <p class="lead">December 2025, a 1,200-bed government hospital. A loop in the wiring took down every system at once. Getting it all back took 11.5 hours, and it was not quite over.</p>
+  <div class="plan paper">
+    <div class="follow">
+      <div class="board">
+        <svg class="map" viewBox="0 0 480 424" aria-hidden="true">
+          <g data-n="records"><path d="M240 210 240 48"/><rect x="166" y="21" width="148" height="54" rx="7"/><text x="240" y="45">Patient records</text><text class="state" x="240" y="64"></text></g>
+          <g data-n="emergency"><path d="M240 210 78 118"/><rect x="4" y="91" width="148" height="54" rx="7"/><text x="78" y="115">Emergency</text><text class="state" x="78" y="134"></text></g>
+          <g data-n="pathology"><path d="M240 210 78 300"/><rect x="4" y="273" width="148" height="54" rx="7"/><text x="78" y="297">Pathology</text><text class="state" x="78" y="316"></text></g>
+          <g data-n="imaging"><path d="M240 210 402 118"/><rect x="328" y="91" width="148" height="54" rx="7"/><text x="402" y="115">Imaging</text><text class="state" x="402" y="134"></text></g>
+          <g data-n="critical"><path d="M240 210 402 300"/><rect x="328" y="273" width="148" height="54" rx="7"/><text x="402" y="297">Critical care</text><text class="state" x="402" y="316"></text></g>
+          <g data-n="loop"><path d="M240 210V312"/><ellipse cx="240" cy="362" rx="92" ry="52"/><rect x="166" y="335" width="148" height="54" rx="7"/><text x="240" y="359">Old switches</text><text class="state" x="240" y="378"></text></g>
+          <g class="core"><rect x="186" y="182" width="108" height="56" rx="7"/><text x="240" y="215">Core</text></g>
+        </svg>
+      </div>
+      <ol class="stages">
+        <li><h3>Three days before</h3><p>The network is already getting worse. Nothing has fully failed yet.</p></li>
+        <li><h3>12:30 PM. Everything stops</h3><p>Patient records, imaging, critical care, internet and wireless go down together. The hospital switches to its manual continuity plan to keep patients moving.</p></li>
+        <li><h3>Shrink it before finding it</h3><b class="call">My call</b><p>I cut emergency and pathology off from the core, and imaging and critical care were isolated too. A loop floods a network with its own traffic, so containing it comes before locating it.</p></li>
+        <li><h3>Remove the loop, restart the core</h3><b class="call">My call</b><p>We traced the loop to old switches with no loop protection and took them out. Protection went back on, I had the core restarted, and patient records came back first.</p></li>
+        <li><h3>Hold two systems back</h3><b class="call">My call</b><p>Each time imaging and critical care were reconnected, the network turned unstable again. I kept them off until we found the second fault: the routes to imaging did not agree.</p></li>
+        <li><h3>Midnight. Full service</h3><b class="call">My call</b><p>Links went back one at a time, each checked before the next. Every service was tested, then the continuity plan was stood down.</p></li>
+      </ol>
+    </div>
+    <h3>It was not one bad day</h3>
+    <ol class="three">
+      <li><b>November</b><p>Loops between network rooms cause on-and-off failures for just over a day. Found and disconnected.</p></li>
+      <li><b>December</b><p>The whole network, 11.5 hours. A loop, with a routing fault hiding behind it.</p></li>
+      <li><b>Three days later</b><p>Many departments drop again. A switch on the imaging path is taken out, and the network is stable the same afternoon.</p></li>
+    </ol>
+    <div class="after-it">
+      <div><h3>What made it slow</h3><p>Unmanaged switches with no loop protection, and network rooms whose links were not fully documented.</p></div>
+      <div><h3>What changed</h3><p>Loop protection and traffic limits switched on, unneeded network paths trimmed, monitoring tightened. The January 2026 review found the network stable.</p></div>
+      <div><h3>Who did it</h3><p>The full network team, on-site support and the hospital's own IT department. The steps marked "My call" are the ones I decided.</p></div>
+    </div>
+  </div>
 </article>
 
 <section id="work" class="case">
