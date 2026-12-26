@@ -45,7 +45,7 @@ function measure() {
 }
 /* the row of screens: left, right, left, each turned towards the road. Spaced for the widest camera distance so no screen hides the next */
 const GAP = innerWidth < 760 ? 34 : 22, LAST = HOSPITAL + 62 + GAP * (stops.length - 1)
-screens.forEach((q, i) => { const s = i % 2 ? -1 : 1; q.at = [HOSPITAL + 62 + i * GAP, 4.6, s * 6.4, s * .35] })
+screens.forEach((q, i) => { const s = i % 2 ? -1 : 1; q.at = [HOSPITAL + 62 + i * GAP, 4.6, s * 6.4, s * .22] })
 const blend = (a, b, t, z = t) => ({ x: mix(a.x, b.x, t), y: mix(a.y, b.y, t), z: mix(a.z, b.z, z), yaw: mix(a.yaw, b.yaw, z), sx: mix(a.sx, b.sx, t), sy: mix(a.sy, b.sy, t) })
 
 function draw(time) {
@@ -66,7 +66,7 @@ function draw(time) {
   else if (y < L.run[1]) { s.cam = L.across(u); s.day = 0; s.sink = 60; s.head = u * STEP; s.glow = 1 }
   else if (y < L.ward[0]) { const k = range(y, L.run[1], L.ward[0]); const go = range(k, 0, .5); s.sink = 60 * (1 - smooth(range(k, .34, .6))); s.cam = blend(L.across(u), L.ward0, smooth(go), smooth(range(go, 0, .8))); s.day = 0; s.glow = 1 - .8 * smooth(range(k, .03, .16)) * (1 - smooth(range(k, .84, .97))); s.head = mix(u * STEP, 420, k ** 2) }
   else if (y < L.tour[0]) { const k = range(y, L.ward[1], L.tour[0]); s.cam = k ? blend(L.ward1, L.stop[0], smooth(k ** .7)) : blend(L.ward0, L.ward1, w); s.day = 0; s.glow = 1 }
-  else if (y < L.tour[1]) { const f = t * (stops.length - 1), i = Math.min(stops.length - 2, Math.floor(f)), k = f - i; s.cam = blend(L.stop[i], L.stop[i + 1], mix(k, smooth(range(k, .22, .78)), .86)); s.day = 0; s.glow = 1 }
+  else if (y < L.tour[1]) { const f = t * (stops.length - 1), i = Math.min(stops.length - 2, Math.floor(f)), k = f - i; s.cam = blend(L.stop[i], L.stop[i + 1], mix(k, smooth(k), .6)); s.day = 0; s.glow = 1 }
   else { const k = smooth(range(out, 0, .9)); s.cam = blend(L.stop.at(-1), L.dawn, k, smooth(range(out, 0, .5))); s.day = smooth(range(out, .15, .75)); s.glow = 1 - .75 * s.day }
   if (slim && y > L.run[1]) s.glow *= 1 - .8 * range(y, L.ward[0] - vh, L.ward[0]) + .25 * range(y, L.ward[1], L.tour[0]) // on a phone the road runs under the words
   s.lit = range(w, .04, .9) * 10.2 + (y > L.ward[1] ? 1 : 0)
@@ -100,7 +100,7 @@ let drawn = false
 function below() {
   if (G && L && scrollY < L.end - L.vh * .8) return // nothing here is near yet, and asking would lay it all out
   if (!drawn) { drawn = true; drawPulse() }
-  const vh = innerHeight, a = shots.getBoundingClientRect(), c = career.getBoundingClientRect(), f = foot.getBoundingClientRect(), s = shelf.getBoundingClientRect() // read all, then write
+  const vh = innerHeight, a = shots.getBoundingClientRect(), c = career.getBoundingClientRect(), f = foot.getBoundingClientRect(), s = shelf.parentNode.parentNode.getBoundingClientRect() // read all, then write
   if (a.top < vh * 1.3 && a.bottom > -vh) {
     const k = smooth(range(a.top, vh, vh * .22)), m = smooth(range(a.top, vh * .7, vh * .08)), n = 1 - k
     desk.style.transform = n ? `perspective(1400px) translate3d(0, ${n * 60}px, 0) rotateX(${n * 48}deg) scale(${.82 + k * .18})` : ''
@@ -109,7 +109,7 @@ function below() {
   }
   if (c.top < vh && c.bottom > -vh) { const at = clamp((vh * .62 - c.top) / c.height) * c.height; pulse.style.transform = `translate3d(0, ${at - c.height}px, 0)`; pulseIn.style.transform = `translate3d(0, ${c.height - at}px, 0)`; for (const li of career.children) li.classList.toggle('lit', li.offsetTop < at) }
   /* books drop onto the stack, bottom one first; each speeds up as it falls and straightens as it lands */
-  if (s.top < vh * 1.2 && s.bottom > -vh) { const done = Math.max(vh * .42, vh - s.height + 8), p = range(s.top, done + vh * .56, done); books.forEach((b, i) => { const k = range(p, i * .13, i * .13 + .35) ** 2, up = 1 - k; b.style.opacity = Math.min(1, k * 5); b.style.transform = up ? `translate3d(0, ${-up * 110}px, 0) rotate(${up * (i % 2 ? 5 : -5)}deg)` : '' }) }
+  if (s.top < vh && s.bottom > -vh * .2) { const p = range(s.top, vh * .45, vh * -.85); books.forEach((b, i) => { const k = range(p, i * .128, i * .128 + .36) ** 2, up = 1 - k; b.style.opacity = Math.min(1, k * 8); b.style.transform = up > .001 ? `translate3d(0, ${-up * (b.offsetTop - shelf.offsetTop + 30)}px, 0) rotate(${up * (i % 2 ? 5 : -5)}deg)` : '' }) }
   if (f.top < vh) { const k = clamp((vh - f.top) / Math.min(vh, f.height)); hills.forEach((s, i) => { s.style.transform = `translate3d(0, ${(1 - k) * (18 + i * 26)}%, 0)` }) }
 }
 /* the career line: straight down, with a heartbeat at every job */

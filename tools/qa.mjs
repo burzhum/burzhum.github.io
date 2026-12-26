@@ -50,7 +50,12 @@ const check = async ([name, [width, height, mobile]], n) => {
     ok(`${name}: one clip plays`, await p.ev(`[...document.querySelectorAll('video')].filter(v=>!v.paused).length`) === 1)
     await p.ev(`document.querySelector('#clips').click()`); ok(`${name}: clips pause`, await p.ev(`[...document.querySelectorAll('video')].every(v=>v.paused)`))
   }
-  await p.ev(`document.querySelector('#skills').scrollIntoView({block:'end'})`); await wait(900)
+  if (moving) {
+    const seen = []; for (let i = 0; i < 6; i++) { await to(p, '.shelf', (i * .128 + .36) * 1.3 / .95 - .45 / .95 + .02); await wait(350); seen.push(await p.ev(`(()=>{const b=document.querySelectorAll('#skills div')[${i}],r=b.getBoundingClientRect();return !b.style.transform&&r.top>=0&&r.bottom<=innerHeight})()`)) }
+    ok(`${name}: every book is on screen as it lands`, seen.every(Boolean), seen.join())
+    await to(p, '.shelf', 1); await wait(700)
+    ok(`${name}: heading and whole stack in one view`, await p.ev(`document.querySelector('.shelf h3').getBoundingClientRect().top>=0&&document.querySelector('#skills').getBoundingClientRect().bottom<=innerHeight`))
+  } else await p.ev(`document.querySelector('#skills').scrollIntoView({block:'end'})`)
   ok(`${name}: six books stacked, all readable`, await p.ev(`(()=>{const b=[...document.querySelectorAll('#skills div')],r=b.map(e=>e.getBoundingClientRect());return b.length===6&&b.every(e=>!e.style.transform&&(e.style.opacity===''||+e.style.opacity===1)&&e.scrollWidth<=e.clientWidth)&&r.every((x,i)=>!i||Math.abs(x.bottom-r[i-1].top)<1.5)})()`))
   if (moving) for (const k of [0, 1]) { // straight after a reload, and later
     if (!k) await p.go(URL_, 1200); else { await p.ev(`scrollTo({top:0,behavior:'instant'})`); await wait(400) }
