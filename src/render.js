@@ -26,7 +26,7 @@ const link = (l, body = t(l.label)) => `<a href="${t(l.href)}" target="_blank" r
 const story = p => (p.desc ? `<p>${t(p.desc)}</p>` : `<dl><div><dt>Problem</dt><dd>${t(p.problem)}</dd></div><div><dt>What I built</dt><dd>${t(p.solution)}</dd></div></dl>`) + `<p class="fine">Built with ${t(p.stack.join(', '))}</p>`
 
 const shots = [...projects.publicTrack.filter(p => title(p) !== 'Kestrel'), ...projects.clientTrack, projects.publicTrack.find(p => title(p) === 'Kestrel')].filter(p => SHOTS[title(p)]) // Kestrel last: its case study follows
-const stop = p => `<li><img data-src="/media/${SHOTS[title(p)]}.webp" src="/media/${SHOTS[title(p)]}.webp" alt="" width="960" height="600" loading="lazy" decoding="async"><h3>${t(title(p))}</h3><p>${t(TEASE[title(p)])}</p><p>${projects.clientTrack.includes(p) ? '<span>Client site</span>' : ''}${link(p.links[0])}</p></li>`
+const stop = (p, i) => `<li><img data-src="/media/${SHOTS[title(p)]}.webp" src="/media/${SHOTS[title(p)]}.webp" alt="" width="960" height="600" loading="lazy" decoding="async"><small>${i + 1} of ${shots.length}</small><h3>${t(title(p))}</h3><p>${t(TEASE[title(p)])}</p><p>${projects.clientTrack.includes(p) ? '<span>Client site</span>' : ''}${link(p.links[0])}</p></li>`
 const row = p => {
   const name = title(p), shot = SHOTS[name]
   return `<li><details class="row"${shot ? '' : ` data-app="${t(name)}"`}><summary><h4>${t(name)}</h4><span>${t(p.impact || TEASE[name])}</span></summary><div class="open"><div class="draw-in">${shot ? `<img src="/media/${shot}.webp" alt="" width="960" height="600" loading="lazy" decoding="async">` : ''}</div><div>${story(p)}${p.links ? `<p>${link(p.links[0])}</p>` : p.private ? '<p class="fine">Private. Demo on request.</p>' : ''}</div></div></details></li>`

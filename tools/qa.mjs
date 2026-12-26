@@ -13,7 +13,8 @@ const check = async ([name, [width, height, mobile]], n) => {
   ok(`${name}: font loaded`, await p.ev(`Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,5000))]).then(()=>document.fonts.check('700 40px Bricolage')&&[...document.fonts].some(f=>f.status==='loaded'))`))
   const moving = await p.ev(`document.documentElement.classList.contains('moving')`); ok(`${name}: pinned stages ${height < 480 ? 'off' : 'on'}`, moving === height >= 480)
   if (moving) {
-    await to(p, '#top', .98); await wait(200)
+    for (let k = 0; k < 40 && await p.ev(`document.querySelector('.room').style.visibility!=='hidden'`); k++) await wait(100)
+    await to(p, '#top', .98); await wait(900)
     ok(`${name}: world covers the window`, await p.ev(`(()=>{const r=document.querySelector('#world').getBoundingClientRect();return r.left<=0&&r.top<=1&&r.right>=innerWidth&&r.bottom>=innerHeight})()`))
     ok(`${name}: intro readable, above the hills`, await p.ev(`(()=>{const i=document.querySelector('.intro'),d=document.querySelector('.intro dl').getBoundingClientRect();return +i.style.opacity===1&&d.bottom<innerHeight*.56})()`), await p.ev(`Math.round(document.querySelector('.intro dl').getBoundingClientRect().bottom/innerHeight*100)+'%'`))
     for (const [n, f] of [.08, .25, .42, .55, .794, .98].entries()) {
@@ -23,14 +24,24 @@ const check = async ([name, [width, height, mobile]], n) => {
     }
     await to(p, '.ward-run', 1); await wait(900)
     ok(`${name}: ten floors lit, all names in view`, await p.ev(`(()=>{const l=[...document.querySelectorAll('.floors li')];return l.length===10&&l.every(e=>{const r=e.getBoundingClientRect();return e.classList.contains('on')&&r.top>=0&&r.bottom<=innerHeight})})()`))
+    const gap = await p.ev(`(()=>{const e=document.querySelector('.ward-run'),t=document.querySelector('.tour');return [e.getBoundingClientRect().bottom+scrollY-innerHeight,t.getBoundingClientRect().top+scrollY+innerHeight*.45]})()`), mute = []
+    for (const k of [0, 1, 2, 3, 4, 5, 6, 7, 7.4, 7.6, 7.8, 8, 9, 10]) {
+      await p.ev(`scrollTo(0,${gap[0] + (gap[1] - gap[0]) * k / 10})`); await wait(550)
+      if (!await p.ev(`[...document.querySelectorAll('.ward-run h2,.floors li,.tour-head h2,.stops li.now h3')].some(e=>{const r=e.getBoundingClientRect(),o=e.closest('.tour-head div,.stops li');return r.top>=0&&r.bottom<=innerHeight&&(!o||getComputedStyle(o).opacity>.5)})`)) mute.push(k)
+    }
+    ok(`${name}: hospital to first app always has words`, !mute.length, mute.join())
     for (const n of [0, 4, 8]) {
-      await to(p, '.tour', n / 8); await wait(900)
+      await p.ev(`(()=>{const t=document.querySelector('.tour'),r=t.getBoundingClientRect(),a=r.top+scrollY+innerHeight*.45,b=r.bottom+scrollY-innerHeight;scrollTo(0,a+(b-a)*${n / 8})})()`); await wait(900)
       ok(`${name}: screen ${n + 1} has its words in view`, await p.ev(`(()=>{const l=[...document.querySelectorAll('.stops li')],r=l[${n}].getBoundingClientRect();return l.findIndex(x=>x.classList.contains('now'))===${n}&&r.bottom<=innerHeight&&r.right<=innerWidth})()`))
     }
   }
   if (name === 'desktop' || name === 'phone') {
-    const n = await p.ev(`(async()=>{const d=[...document.querySelectorAll('details')];d.forEach(x=>x.open=true);await new Promise(r=>setTimeout(r,700));return [d.length,document.querySelectorAll('.draw-in svg').length,document.documentElement.scrollWidth<=innerWidth]})()`)
-    ok(`${name}: every app opens, drawings arrive`, n[0] === 24 && n[1] === 15 && n[2], n.join(' '))
+    const n = await p.ev(`(async()=>{const b=[...document.querySelectorAll('.names li button')],bad=[];let svg=0,img=0;for(const x of b){x.click();await new Promise(r=>setTimeout(r,140));const c=document.querySelector('.card');if(c.querySelector('h4').textContent!==x.textContent)bad.push(x.textContent);c.querySelector('details').open=true;svg+=!!c.querySelector('svg');img+=!!c.querySelector('img');if(document.documentElement.scrollWidth>innerWidth)bad.push('wide '+x.textContent)}return [b.length,svg,img,bad.join()]})()`)
+    ok(`${name}: every app takes the stage`, n[0] === 24 && n[1] === 15 && n[2] === 9 && !n[3], n.join(' '))
+    const tall = await p.ev(`(async()=>{const s=document.querySelector('.stage'),h=[];for(const x of document.querySelectorAll('.names li button')){x.click();await new Promise(r=>setTimeout(r,60));h.push(s.offsetHeight)}return [Math.min(...h),Math.max(...h),document.querySelector('#work').offsetHeight/innerHeight]})()`)
+    ok(`${name}: stage keeps its height, work stays short`, tall[0] === tall[1] && tall[2] < 2.3, tall.join(' '))
+    await p.ev(`document.querySelector('.deck').scrollIntoView();[...document.querySelectorAll('.names .plain')][0].click()`); const was = await p.ev(`document.querySelector('.card h4').textContent`); await wait(4200)
+    ok(`${name}: stage plays by itself`, await p.ev(`document.querySelector('.card h4').textContent`) !== was)
     await p.ev(`document.querySelectorAll('img').forEach(i=>i.loading='eager')`); await wait(600)
     ok(`${name}: pictures load`, await p.ev(`[...document.images].every(i=>i.complete&&i.naturalWidth)`))
     await p.ev(`document.querySelector('video.phone').scrollIntoView({block:'center'})`); await wait(1500)
@@ -42,6 +53,13 @@ const check = async ([name, [width, height, mobile]], n) => {
   await p.close()
 }
 const all = Object.entries(SIZES); for (let i = 0; i < all.length; i += 3) await Promise.all(all.slice(i, i + 3).map(check)) // more at once and Chrome drops connections
+{ // a visitor who scrolls the moment the page appears: nothing may block for long once it is on screen
+  const p = await open({ port: 9439, width: 390, height: 700, dpr: 3, mobile: true, args }); await p.send('Emulation.setCPUThrottlingRate', { rate: 4 })
+  await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `window.__long=[];new PerformanceObserver(l=>l.getEntries().forEach(e=>__long.push([e.startTime,e.duration]))).observe({type:'longtask',buffered:true})` })
+  await p.go(URL_, 3500)
+  const r = await p.ev(`(()=>{const t=performance.getEntriesByName('first-contentful-paint')[0].startTime+150;return [Math.round(Math.max(0,...__long.filter(x=>x[0]>t).map(x=>x[1]))),document.documentElement.classList.contains('moving')]})()`)
+  ok('early scroll, processor slowed 4x', r[0] < 120 && r[1], `longest block after the first picture ${r[0]} ms`); await p.close()
+}
 { // speed, alone, because it shares the graphics chip; processor slowed 4x, top to bottom
   const p = await open({ port: 9440, width: 1366, height: 680, args }); await p.send('Emulation.setCPUThrottlingRate', { rate: 4 }); await p.go(URL_, 3000)
   const r = await p.ev(`(async()=>{document.documentElement.style.scrollBehavior='auto';const h=document.documentElement.scrollHeight-innerHeight,T=14000,d=[],t0=performance.now();let l=t0;while(performance.now()-t0<T){await new Promise(r=>requestAnimationFrame(r));const n=performance.now();d.push(n-l);l=n;scrollTo(0,h*(n-t0)/T)}d.sort((a,b)=>a-b);return [Math.round(1000*d.length/(l-t0)),Math.round(d[Math.floor(d.length*.95)]),Math.round(d.at(-1))]})()`)

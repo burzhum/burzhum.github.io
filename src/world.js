@@ -61,17 +61,26 @@ export const STEP = 14, ROAD = 84, HOSPITAL = 235, TAN = Math.tan(Math.PI / 8)
 export const laneY = (n, l) => (4 - n) * .65 + l * 5
 const mix = (a, b, v) => a + (b - a) * v, smooth = (v, a, b) => { v = Math.min(1, Math.max(0, (v - a) / (b - a))); return v * v * (3 - 2 * v) }
 
-export function world(canvas, { level, screens, last }) {
+/* a breath between two pieces of preparation, so a finger that is already scrolling is never blocked for long */
+const breath = () => new Promise(r => setTimeout(r, 0)), nextFrame = () => new Promise(requestAnimationFrame)
+
+export async function world(canvas, { level, screens, last }) {
   const gl = canvas.getContext('webgl2', { alpha: true, stencil: true, antialias: true, powerPreference: 'high-performance' })
   if (!gl) return null
-  const make = ([v, f]) => {
+  const together = gl.getExtension('KHR_parallel_shader_compile')
+  const ask = ([v, f]) => {
     const p = gl.createProgram()
     for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); gl.attachShader(p, x) }
-    gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) || 'shader')
+    gl.linkProgram(p); return p
+  }
+  const ready = async p => {
+    for (let n = 0; together && n < 300 && !gl.getProgramParameter(p, together.COMPLETION_STATUS_KHR); n++) await nextFrame()
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) || 'shader')
     const u = {}; for (let i = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i--;) { const n = gl.getActiveUniform(p, i).name; u[n] = gl.getUniformLocation(p, n) }
     return { p, u }
   }
-  const P = Object.fromEntries(Object.entries(SHADERS).map(([k, s]) => [k, make(s)]))
+  const asked = Object.entries(SHADERS).map(([k, s]) => [k, ask(s)]), P = {}
+  for (const [k, p] of asked) { await breath(); P[k] = await ready(p) }
   const mesh = (prog, data, sizes) => {
     const a = gl.createVertexArray(), stride = Object.values(sizes).reduce((x, y) => x + y) * 4; let at = 0
     gl.bindVertexArray(a); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW)
@@ -90,11 +99,12 @@ export function world(canvas, { level, screens, last }) {
   for (let i = 0; i < 7; i++) ridge(-52 + i * 11, -2.6 + i * 1.05, 1.5 + i * .35, 0, i + .4)
   for (let x = ROAD + 24, i = 0; x < last + 20; x += 13, i++) ridge(x, -5.5, .8, x > HOSPITAL - 90 && x < HOSPITAL + 4 ? .2 : .62, i * 1.3)
   for (let i = 0; i < 8; i++) ridge(last + 66 + i * 13, -2.5 + i * 1.5, 1.4 + i * .4, 0, i * 1.7 + 2)
-  const HILLS = mesh(P.hill, hills, { p: 3 })
+  const HILLS = mesh(P.hill, hills, { p: 3 }); await breath()
 
   /* the five lines: side by side in height for the outage, then they come down and lie flat as the road */
   const lines = []
   for (let n = 0; n < 5; n++) {
+    await breath()
     const at = x => { const d = smooth(x, ROAD + 4, ROAD + 40); return [x, mix(laneY(n, level(n, Math.min(6, Math.max(0, x / STEP)))), -2.4, d), (n - 2) * mix(.5, 1.7, d)] }
     const pts = []; for (let x = -90; x < 0; x += 6) pts.push(x); for (let x = 0; x < ROAD; x += .1) pts.push(x); for (let x = ROAD; x < last + 60; x += 2) pts.push(x)
     let was
@@ -104,7 +114,7 @@ export function world(canvas, { level, screens, last }) {
       if (was) lines.push(...was[0], ...was[1], ...now[0], ...now[0], ...was[1], ...now[1]); was = now
     }
   }
-  const LINES = mesh(P.line, lines, { p: 3, n: 3, s: 2 })
+  const LINES = mesh(P.line, lines, { p: 3, n: 3, s: 2 }); await breath()
 
   /* the hospital: ten floors, one for each system, and dim neighbours. w = window x and y, shade, 1 for the hospital */
   const blocks = [], face = (a, b, c, d, w, h, shade, id) => { for (const [p, u, v] of [[a, 0, 0], [b, w, 0], [c, 0, h], [c, 0, h], [b, w, 0], [d, w, h]]) blocks.push(...p, w < 0 ? -1 : u, v, shade, id) }
@@ -120,11 +130,10 @@ export function world(canvas, { level, screens, last }) {
 
   const QUAD = mesh(P.screen, [0, 0, 1, 0, 0, 1, 1, 1], { q: 2 })
   const FAR = mesh(P.room, [0, 0, PIC[0], 0, 0, PIC[1], ...PIC], { q: 2 }), NEAR = mesh(P.room, LAPTOP.flat(), { q: 2 }), HOLE = mesh(P.room, GLASS.flat(), { q: 2 })
-  const texture = src => {
-    const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, src)
+  const smoothly = () => {
     gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
-    return t
   }
+  const texture = src => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, src); smoothly(); return t }
   let roomTex, W = 1, H = 1, ratio = 1
   const use = (p, set) => { gl.useProgram(p.p); for (const [k, v] of Object.entries(set)) { const l = p.u[k]; if (l) Array.isArray(v) || v.length ? gl[v.length === 16 ? 'uniformMatrix4fv' : `uniform${v.length}fv`](...(v.length === 16 ? [l, false, v] : [l, v])) : gl.uniform1f(l, v) } }
   const draw = (m, how = gl.TRIANGLES) => { gl.bindVertexArray(m.a); gl.drawArrays(how, 0, m.n) }
@@ -142,7 +151,16 @@ export function world(canvas, { level, screens, last }) {
   return {
     lost: fn => canvas.addEventListener('webglcontextlost', fn),
     size(w, h, k) { W = w; H = h; ratio = k; canvas.width = Math.round(w * k); canvas.height = Math.round(h * k) },
-    room(img) { roomTex = texture(img) },
+    /* the big picture goes over in strips, one per frame */
+    async room(img) {
+      const whole = await createImageBitmap(await (await fetch(img.currentSrc)).blob()), w = whole.width, h = whole.height, n = 8, t = gl.createTexture() // decoded once, off the main thread
+      gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, Math.floor(Math.log2(Math.max(w, h))) + 1, gl.RGB8, w, h)
+      for (let i = 0; i < n; i++) {
+        const a = Math.round(h * i / n), b = await createImageBitmap(whole, 0, a, w, Math.round(h * (i + 1) / n) - a); await nextFrame()
+        gl.bindTexture(gl.TEXTURE_2D, t); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, a, gl.RGB, gl.UNSIGNED_BYTE, b); b.close()
+      }
+      whole.close(); await nextFrame(); gl.bindTexture(gl.TEXTURE_2D, t); smoothly(); roomTex = t
+    },
     screen(i, bmp) { screens[i].tex = texture(bmp) },
     /* world point to page pixels */
     at(x, y, z) { const v = M.vp, q = i => v[i] * x + v[i + 4] * y + v[i + 8] * z + v[i + 12], w = q(3); return [(q(0) / w + 1) / 2 * W, (1 - q(1) / w) / 2 * H] },

@@ -4,6 +4,7 @@ import { world, laneY, STEP, ROAD, HOSPITAL, TAN } from './world.js'
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)]
 const root = document.documentElement
 const clamp = v => Math.min(1, Math.max(0, v)), range = (v, a, b) => clamp((v - a) / (b - a)), smooth = v => v * v * (3 - 2 * v), mix = (a, b, v) => a + (b - a) * v
+const away = v => v * (.8 + v * (1.4 - 1.2 * v)) // moves with the very first pixel, comes to rest softly
 
 /* the outage: height is the only scale, up is working and down is not. Left to right is order, not clock time. One letter per step: weak or unsteady, down (x), cut off, back (o) */
 const LANES = [['Patient records', 'wxxooo', 3.5], ['Emergency', 'wxccco', 5.12], ['Pathology', 'wxccco', 5.27], ['Imaging', 'wxccwo', 5.45], ['Critical care', 'wxccwo', 5.6]]
@@ -17,14 +18,14 @@ function level(n, u) {
 }
 const riders = LANES.map(([name]) => { const li = document.createElement('li'), b = document.createElement('b'), i = document.createElement('span'); b.textContent = name; li.append(b, i); $('.riders').append(li); return { li, i } })
 
-const top = $('#top'), run = $('.run'), ward = $('.ward-run'), tour = $('.tour'), journey = $('#journey'), h1 = $('h1'), intro = $('.intro'), roomBox = $('.room'), canvas = $('#world')
+const top = $('#top'), run = $('.run'), ward = $('.ward-run'), tour = $('.tour'), tourHead = $('.tour-head div'), wardWords = $('.ward-run .words'), journey = $('#journey'), h1 = $('h1'), intro = $('.intro'), roomBox = $('.room'), canvas = $('#world')
 const stages = $$('.stages li'), floors = $$('.floors li'), stops = $$('.stops li')
 /* show one item of a list; touches the page only when the step changes */
 const pick = (list, n) => { if (list.n !== n) { list.n = n; list.forEach((li, i) => { li.classList.toggle('now', i === n); li.inert = list === stops && i !== n }) } }
 const upTo = (list, n) => { if (list.n !== n) { list.n = n; list.forEach((li, i) => li.classList.toggle('on', i < n)) } }
 
 const moves = matchMedia('(prefers-reduced-motion: no-preference) and (min-height: 480px)'), touch = matchMedia('(pointer: coarse)').matches
-let G, L, warm = false, y = 0, kept = -1, due = 0, seenW = 0, then = 0, slow = 0, fine = 0, dpr = Math.min(devicePixelRatio, 2)
+let G, L, catching = false, rest = 0, y = 0, kept = -1, due = 0, seenW = 0, then = 0, slow = 0, fine = 0, coarse = false, dpr = Math.min(devicePixelRatio, 2)
 const screens = stops.map(() => ({ at: [0, 0, 0, 0] }))
 
 /* everything measured once per layout: where the page is when each part starts and ends, and where the camera stands for it */
@@ -32,9 +33,9 @@ function measure() {
   const vw = root.clientWidth, vh = top.firstElementChild.clientHeight, H = canvas.clientHeight, slim = vw < 760, a = vw / H, at = e => e.getBoundingClientRect().top + scrollY
   const span = e => [at(e), at(e) + e.offsetHeight - vh]
   const r = roomBox.getBoundingClientRect(), base = at(top), roof = r.top + scrollY - base, side = r.left
-  const s0 = Math.max((vw - 2 * side) / 2592, (vh - roof) / 1457), s1 = Math.max(vw / 312, H / 214)
+  const s0 = Math.max((vw - 2 * side) / 2592, (H - roof) / 1584), s1 = Math.max(vw / 312, H / 214), cy0 = roof + (H - roof - 1584 * s0) * .83 + 1057 * s0 // exactly where the page's own picture sits, so the swap cannot be seen
   const wide = slim ? .9 : .48, d = Math.max(9.6 / wide / (2 * TAN * a), 6 / .5 / (2 * TAN)), h = Math.max(46, 30 / .9 / (2 * TAN * a))
-  L = { vw, vh, H, slim, a, roof, side, s0, s1, d, gap: GAP, top: span(top), run: span(run), ward: span(ward), tour: span(tour), end: at(journey) + journey.offsetHeight - vh }
+  L = { vw, vh, H, slim, a, roof, side, s0, s1, cy0, d, gap: GAP, top: span(top), run: span(run), ward: span(ward), tour: [span(tour)[0] + vh * .45, span(tour)[1]], end: at(journey) + journey.offsetHeight - vh }
   const cam = (x, y, z, yaw, sx, sy) => ({ x, y, z, yaw, sx, sy }), drop = (H - vh) / H // the canvas is taller than the smallest phone window; keep things centred in what is always visible
   L.vista = cam(-86, 5.2, 0, 0, 0, slim ? -.2 : -.08)
   L.across = u => cam(u * STEP, 3.8, 22.6, -Math.PI / 2, slim ? 1 - 416 / vw : .4, .4 + drop)
@@ -48,13 +49,13 @@ screens.forEach((q, i) => { const s = i % 2 ? -1 : 1; q.at = [HOSPITAL + 62 + i 
 const blend = (a, b, t, z = t) => ({ x: mix(a.x, b.x, t), y: mix(a.y, b.y, t), z: mix(a.z, b.z, z), yaw: mix(a.yaw, b.yaw, z), sx: mix(a.sx, b.sx, t), sy: mix(a.sy, b.sy, t) })
 
 function draw(time) {
-  const { vw, vh, H, slim, roof, side, s0, s1 } = L, s = { time, day: 1, head: 1e4, lit: 0, glow: 0, sink: 0, thin: 1, room: null }
+  const { vw, vh, H, slim, roof, side, s0, s1, cy0 } = L, s = { time, day: 1, head: 1e4, lit: 0, glow: 0, sink: 0, thin: 1, room: null }
   const p = range(y, ...L.top), between = range(y, L.top[1], L.run[0]), r = range(y, ...L.run), w = range(y, ...L.ward), t = range(y, ...L.tour), out = range(y, L.tour[1], L.end)
   /* the room: the laptop comes forward faster than the wall, and its screen grows into the window */
   if (p < .74) {
-    const open = smooth(range(p, 0, .32)), e = smooth(range(p, .03, .7)), settle = smooth(range(p, .5, .74)), edge = side * (1 - open), lid = roof * (1 - open)
-    const near = s0 * (s1 / s0) ** e, back = Math.max(s0 * (s1 / s0) ** (e * .8), (vw - 2 * edge) / 2592)
-    const cy = Math.max(H - 527 * back, Math.min(lid + 1057 * back, mix(vh - 400 * s0, H / 2, smooth(range(p, 0, .5))))), bw = 326 * near, bh = 217 * near
+    const open = away(range(p, 0, .4)), e = away(range(p, 0, .7)), settle = smooth(range(p, .5, .74)), edge = side * (1 - open), lid = roof * (1 - open)
+    const near = s0 * (s1 / s0) ** e, back = s0 * (s1 / s0) ** (e * .8)
+    const cy = mix(cy0, H / 2, (back - s0) / (s0 * (s1 / s0) ** .8 - s0)), bw = 326 * near, bh = 217 * near
     s.room = { cx: vw / 2, cy, near, back, frame: [edge, lid, vw - edge, H + 60], round: 28 * (1 - open) + 1.5, box: [mix(vw / 2 - bw / 2, 0, settle), mix(cy - bh / 2, 0, settle), mix(bw, vw, settle), mix(bh, H, settle)] }
     h1.style.transform = `translate3d(0, ${-open * roof * .5}px, 0)`
   }
@@ -64,7 +65,7 @@ function draw(time) {
   if (y < L.run[0]) { const v = { ...L.vista, x: L.vista.x + p * 10 }, k = smooth(range(between, .1, 1)); s.cam = blend(v, L.across(.12), k); s.day = 1 - smooth(range(between, .04, .5)); s.sink = 60 * smooth(range(between, .2, .62)); s.head = .12 * STEP; s.glow = smooth(range(between, .3, .8)) }
   else if (y < L.run[1]) { s.cam = L.across(u); s.day = 0; s.sink = 60; s.head = u * STEP; s.glow = 1 }
   else if (y < L.ward[0]) { const k = range(y, L.run[1], L.ward[0]); const go = range(k, 0, .5); s.sink = 60 * (1 - smooth(range(k, .34, .6))); s.cam = blend(L.across(u), L.ward0, smooth(go), smooth(range(go, 0, .8))); s.day = 0; s.glow = 1 - .8 * smooth(range(k, .03, .16)) * (1 - smooth(range(k, .84, .97))); s.head = mix(u * STEP, 420, k ** 2) }
-  else if (y < L.tour[0]) { const k = range(y, L.ward[1], L.tour[0]); s.cam = k ? blend(L.ward1, L.stop[0], smooth(k)) : blend(L.ward0, L.ward1, w); s.day = 0; s.glow = 1 }
+  else if (y < L.tour[0]) { const k = range(y, L.ward[1], L.tour[0]); s.cam = k ? blend(L.ward1, L.stop[0], smooth(k ** .7)) : blend(L.ward0, L.ward1, w); s.day = 0; s.glow = 1 }
   else if (y < L.tour[1]) { const f = t * (stops.length - 1), i = Math.min(stops.length - 2, Math.floor(f)), k = f - i; s.cam = blend(L.stop[i], L.stop[i + 1], mix(k, smooth(range(k, .22, .78)), .86)); s.day = 0; s.glow = 1 }
   else { const k = smooth(range(out, 0, .9)); s.cam = blend(L.stop.at(-1), L.dawn, k, smooth(range(out, 0, .5))); s.day = smooth(range(out, .15, .75)); s.glow = 1 - .75 * s.day }
   if (slim && y > L.run[1]) s.glow *= 1 - .8 * range(y, L.ward[0] - vh, L.ward[0]) + .25 * range(y, L.ward[1], L.tour[0]) // on a phone the road runs under the words
@@ -79,14 +80,17 @@ function draw(time) {
       li.style.transform = `translate3d(${q[0]}px, ${q[1]}px, 0)`; if (i.textContent !== say) { i.textContent = say; li.dataset.s = say }
     }); pick(stages, at)
   }
-  upTo(floors, Math.floor(s.lit)); pick(stops, y > L.tour[0] - vh * .3 && out < .25 ? Math.round(t * (stops.length - 1)) : -1)
+  const leave = range(y, L.ward[1], L.tour[0]); wardWords.style.opacity = 1 - range(leave, ...slim ? [.02, .12] : [.16, .3]) // the building passes behind these words, so they hand over before it does
+  tourHead.style.opacity = range(leave, ...slim ? [.02, .1] : [.16, .28]) - range(y, L.tour[0] - vh * .5, L.tour[0] - vh * .42)
+  upTo(floors, Math.floor(s.lit)); pick(stops, y > L.tour[0] - vh * .47 && out < .25 ? Math.round(t * (stops.length - 1)) : -1)
   return p > .5 // the world is alive once you are in it; the still room sleeps
 }
 
 /* the screens' pictures: fetched when the page has settled, decoded off the main thread, handed over with a pause between, so none of it lands on the first scroll */
 async function fetchScreens() {
   for (const [i, li] of stops.entries()) {
-    try { const b = await createImageBitmap(await (await fetch($('img', li).dataset.src)).blob()); await new Promise(r => setTimeout(r, 50)); if (!G) return; G.screen(i, b); b.close(); kept = -1; queue() } catch { /* the panel stays plain, its words are there */ }
+    try { const b = await createImageBitmap(await (await fetch($('img', li).dataset.src)).blob()); do await new Promise(r => setTimeout(r, 60)); while (G && performance.now() - rest < 250 && scrollY < L.run[0]); if (!G) return; // never during the opening move
+      G.screen(i, b); b.close(); kept = -1; queue() } catch { /* the panel stays plain, its words are there */ }
   }
 }
 
@@ -113,15 +117,17 @@ function drawPulse() {
 /* ---------- one loop. Runs while the world is in view and alive, sleeps otherwise ---------- */
 function frame(now) {
   due = 0; if (!moves.matches) return
-  const dt = now - then; then = now
+  const dt = now - then, step = Math.min(dt, 34); then = now // after a sleep the gap is long; that must not become a jump
   if (G && L) {
     const goal = scrollY, inside = goal < L.end + L.vh
-    y = touch || Math.abs(goal - y) > L.vh * 3 ? goal : Math.abs(goal - y) < .4 ? goal : mix(y, goal, 1 - Math.exp(-dt / 70)) // a mouse wheel moves in jumps, a finger does not
+    if (Math.abs(goal - y) < .4) catching = false
+    y = touch && !catching || Math.abs(goal - y) > L.vh * 3 || Math.abs(goal - y) < .4 ? goal : mix(y, goal, 1 - Math.exp(-step / 70)) // a mouse wheel moves in jumps, a finger does not
     if (inside) {
       let alive = true; if (y !== kept || alive) alive = draw(now / 1000); kept = y
       if (alive || y !== goal) queue()
       /* slow graphics: draw fewer pixels, once or twice, never more */
-      if (dt < 100 && alive) { slow = dt > 21 ? slow + 1 : Math.max(0, slow - .5); if (slow > 24 && fine < 2) { fine++; slow = 0; dpr *= .72; G.size(L.vw, L.H, dpr) } }
+      if (dt < 100 && alive) { slow = dt > 21 ? slow + 1 : Math.max(0, slow - .5); if (slow > 24 && fine < 2) { fine++; slow = 0; coarse = true } }
+      if (coarse && now - rest > 250) { coarse = false; dpr *= .72; G.size(L.vw, L.H, dpr); draw(now / 1000) } // only between scrolls: changing size mid-move is itself a stutter
     }
   }
   below()
@@ -132,18 +138,21 @@ async function start() {
   if (!moves.matches) return plain()
   const img = $('.room img')
   try {
-    G = world(canvas, { level, screens, last: LAST }); if (!G) return plain()
-    G.lost(e => { e.preventDefault(); plain() }); await img.decode(); G.room(img); await document.fonts.ready
+    canvas.style.opacity = 0; const w = await world(canvas, { level, screens, last: LAST }); if (!w) return plain()
+    w.lost(e => { e.preventDefault(); plain() }); await img.decode(); await w.room(img); await document.fonts.ready; G = w
+    root.classList.add('moving'); measure(); G.size(L.vw, L.H, dpr)
+    G.draw({ cam: L.stop[0], day: .5, head: 1e4, lit: 5, time: 0, glow: 1, sink: 0, thin: 1 }); await new Promise(requestAnimationFrame) // unseen: uses every shader once, so none is prepared mid-scroll
   } catch (e) { console.info('Plain page:', e.message); return plain() }
-  root.classList.add('moving'); layout(); roomBox.style.visibility = 'hidden'
+  layout(); if (scrollY < L.vh * 3) { y = 0; catching = true; draw(0); queue() } // someone already scrolling glides to where they are
+  canvas.style.opacity = ''; roomBox.style.visibility = 'hidden'
   setTimeout(fetchScreens, 700)
 }
 function layout() {
   seenW = innerWidth; if (moves.matches) drawPulse()
-  if (G) { root.classList.toggle('moving', moves.matches); measure(); G.size(L.vw, L.H, dpr); y = scrollY; kept = -1; if (moves.matches) { if (!warm) { warm = true; G.draw({ cam: L.stop[0], day: .5, head: 1e4, lit: 5, time: 0, glow: 1, sink: 0, thin: 1 }) } draw(performance.now() / 1000) } } // the first draw uses every shader once, so none is prepared mid-scroll
+  if (G) { root.classList.toggle('moving', moves.matches); measure(); G.size(L.vw, L.H, dpr); y = scrollY; kept = -1; if (moves.matches) draw(performance.now() / 1000) }
   queue()
 }
-addEventListener('scroll', queue, { passive: true })
+addEventListener('scroll', () => { rest = performance.now(); queue() }, { passive: true })
 addEventListener('resize', () => { if (innerWidth !== seenW || !touch) layout() }) // phones resize when their address bar hides; that must not move anything
 new ResizeObserver(() => { if (G && L && Math.abs(journey.getBoundingClientRect().bottom + scrollY - L.vh - L.end) > 2) layout() }).observe(journey)
 moves.addEventListener('change', () => location.reload())
@@ -167,9 +176,29 @@ pause.hidden = false; name(); pause.addEventListener('click', () => { want = !wa
 const arrive = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); arrive.unobserve(e.target) } }), { rootMargin: '0px 0px -8%' })
 if (moves.matches) $$('.rise').forEach(e => { e.classList.add('wait'); arrive.observe(e) })
 
-/* drawings for private apps: fetched when the first row is opened */
-$$('details.row[data-app]').forEach(d => d.addEventListener('toggle', async () => {
-  const box = $('.draw-in', d); if (!d.open) return
-  const { drawings } = await import('./drawings.js')
-  box.innerHTML = `<svg viewBox="0 0 320 200" aria-hidden="true">${drawings[d.dataset.app]}</svg>`; box.classList.add('play')
-}))
+/* all the work on one stage: the list below becomes a set of names, and the stage plays through them until the visitor picks one. Without script the plain list stays */
+const work = $('#work'), rows = $$('details.row', work), stage = document.createElement('div'), deck = document.createElement('div'), names = document.createElement('div'), hold = document.createElement('button')
+let shown = -1, timer = 0, playing = matchMedia('(prefers-reduced-motion: no-preference)').matches, near = false, over = false
+deck.className = 'deck'; names.className = 'names'; stage.className = 'stage'; hold.className = 'plain'; hold.type = 'button'
+const tabs = []
+for (const group of $$('section', work)) {
+  const box = document.createElement('div'), list = document.createElement('ul'); box.append($('h3', group), list); names.append(box)
+  for (const d of $$('details', group)) { const li = document.createElement('li'), b = document.createElement('button'); b.type = 'button'; b.textContent = $('h4', d).textContent; b.addEventListener('click', () => { stop(); show(rows.indexOf(d)) }); li.append(b); list.append(li); tabs.push(b) }
+  group.hidden = true
+}
+async function show(n) {
+  if (n === shown) return
+  shown = n; tabs.forEach((b, i) => b.setAttribute('aria-pressed', i === n))
+  const d = rows[n], open = $('.open', d).cloneNode(true), [picture, story] = open.children, card = document.createElement('div'), h = document.createElement('h4'), tease = document.createElement('p'), more = document.createElement('details'), label = document.createElement('summary')
+  card.className = 'card'; h.textContent = tabs[n].textContent; tease.textContent = $('summary span', d).textContent; label.textContent = 'What it does'; $('img', picture)?.setAttribute('loading', 'eager')
+  const go = $('p:last-child:has(a)', story); more.append(label, story); more.addEventListener('toggle', () => { if (more.open) stop() }); card.append(picture, h, tease, more); if (go) card.insertBefore(go, more)
+  if (d.dataset.app) { const { drawings } = await import('./drawings.js'); if (shown !== n) return; picture.innerHTML = `<svg viewBox="0 0 320 200" aria-hidden="true">${drawings[d.dataset.app]}</svg>`; picture.classList.add('play') }
+  stage.replaceChildren(card); const next = $('img', rows[(n + 1) % rows.length]); if (next) new Image().src = next.src
+}
+function tick() { clearTimeout(timer); const run = playing && near && !over; deck.classList.toggle('playing', run); if (run) timer = setTimeout(() => { show((shown + 1) % rows.length); tick() }, 3200) }
+function label() { hold.textContent = playing ? 'Pause' : 'Play them all' }
+function stop() { playing = false; label(); tick() }
+hold.addEventListener('click', () => { playing = !playing; label(); tick() })
+stage.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { over = true; tick() } }); stage.addEventListener('pointerleave', () => { over = false; tick() })
+names.append(hold); deck.append(names, stage); work.append(deck); label(); show(0)
+new IntersectionObserver(([e]) => { near = e.isIntersecting; tick() }, { threshold: .3 }).observe(deck)

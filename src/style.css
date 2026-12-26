@@ -53,13 +53,13 @@ a { color: inherit; text-underline-offset: .2em; }
 .moving #journey #top { z-index: auto; height: 250svh; }
 .moving #journey .pin { position: sticky; top: 0; height: 100svh; }
 .moving #top .pin { display: flex; flex-direction: column; }
-.moving .room { position: relative; flex: 1; min-height: 0; margin-bottom: 0; }
+.moving .room { position: relative; flex: 1; min-height: 0; margin-bottom: calc(100svh - 100lvh); } /* as tall as the canvas that replaces it */
 .moving .room img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 83%; }
 .moving .dawn { display: none; }
 .moving .intro { position: sticky; z-index: 2; top: 0; height: 100svh; min-height: 0; margin-top: -100svh; opacity: 0; }
 
 /* the outage */
-#outage-case, .ward-run, .tour { --paper: #1d1928; --ink: #f6eadb; --soft: #cfc3c8; --line: #f6eadb2b; --accent: #f08a5d; --on-accent: #1d1928; background: var(--paper); color: var(--ink); }
+#outage-case, .ward-run, .tour-head, .tour { --paper: #1d1928; --ink: #f6eadb; --soft: #cfc3c8; --line: #f6eadb2b; --accent: #f08a5d; --on-accent: #1d1928; background: var(--paper); color: var(--ink); }
 #outage-case > .wrap { padding-top: clamp(60px, 8vw, 120px); }
 .moving #outage-case > header { padding-top: 40svh; padding-bottom: 12svh; }
 .stages { padding: 0 var(--side); }
@@ -94,13 +94,20 @@ a { color: inherit; text-underline-offset: .2em; }
 .moving .floors li { opacity: .3; transition: opacity .25s, color .25s; }
 .moving .floors li.on { opacity: 1; color: #ffd9a3; }
 
-/* the row of screens */
+/* the row of screens. Its heading arrives as the hospital's words leave, and holds until the first app's name takes over */
+.tour-head { padding: 88px var(--side) 0; }
+.tour-head h2 { font-size: clamp(36px, 4.6vw, 72px); max-width: 5.4em; }
+.tour-head .note { margin-top: 16px; max-width: 21em; }
+.moving .tour-head { height: 150svh; margin-bottom: -105svh; padding-top: 0; pointer-events: none; }
+.moving .tour-head div { position: sticky; top: 30svh; }
+.moving .tour-head div::before { content: ''; position: absolute; z-index: -1; inset: -110px 45% -110px calc(0px - var(--side)); background: radial-gradient(closest-side, #13101af2 55%, #13101a00); }
+.stops small { display: block; margin-bottom: 8px; font-size: 16px; color: var(--soft); }
 .stops { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 44px 28px; padding: 40px var(--side) 100px; }
 .stops img { width: 100%; border-radius: 14px; margin-bottom: 16px; }
 .stops p { color: var(--soft); margin-top: 8px; max-width: 28em; }
 .stops p:last-child { color: var(--ink); }
 .stops span { margin-right: 16px; color: var(--accent); }
-.moving .tour { height: 440svh; margin-top: 70svh; }
+.moving .tour { height: 395svh; }
 .moving .stops { display: block; padding: 0; }
 .moving .stops img { display: none; }
 /* a soft shadow under the words, so the lines never cut through them */
@@ -124,6 +131,24 @@ a { color: inherit; text-underline-offset: .2em; }
 .three + .fine { margin-top: 40px; }
 
 /* work */
+/* the stage: every app by name, one shown at a time */
+.deck { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 56px; align-items: start; margin-top: clamp(28px, 3.4vw, 52px); }
+.names h3 { font-size: 18px; letter-spacing: 0; }
+.names ul { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 24px; }
+.names li button { position: relative; overflow: hidden; font: inherit; font-size: 16px; font-weight: 560; line-height: 1.3; color: inherit; background: none; border: 1px solid var(--line); border-radius: 99px; padding: 7px 14px; cursor: pointer; transition: background .25s, color .25s; }
+.names li button:hover { border-color: var(--accent); }
+.names [aria-pressed='true'] { background: var(--ink); color: var(--paper); }
+.playing [aria-pressed='true']::after { content: ''; position: absolute; inset: auto 0 0; height: 4px; background: #f08a5d; transform-origin: left; animation: grow 3.2s linear; }
+.stage { min-height: calc((min(100vw, 1360px) - 2 * var(--side)) * .3 + 220px); }
+.card .draw-in { max-width: none; margin-bottom: 20px; animation: arrive-card .6s var(--ease); }
+.card h4 { font-size: clamp(26px, 2.6vw, 38px); letter-spacing: -.02em; line-height: 1.1; }
+.card > p { margin-top: 8px; max-width: 36em; }
+.card h4, .card > p { animation: arrive-card .6s .06s var(--ease) backwards; }
+.card a { display: inline-block; padding: 6px 0; }
+.card summary { list-style: none; padding: 8px 0; text-decoration: underline; text-underline-offset: .2em; }
+.card details p, .card details dl div { margin-bottom: 12px; max-width: 38em; }
+.card dt { font-weight: 650; }
+@keyframes arrive-card { from { opacity: 0; transform: translate3d(48px, 0, 0); } }
 #work section { margin-top: clamp(48px, 6vw, 88px); }
 summary { cursor: pointer; }
 summary::-webkit-details-marker { display: none; }
@@ -181,13 +206,16 @@ footer .fine { margin-top: 64px; }
   .row summary, .open { grid-template-columns: minmax(0, 1fr) 20px; }
   .row summary span { grid-row: 2; }
   .open > * { grid-column: 1 / -1; }
+  .deck { grid-template-columns: minmax(0, 1fr); } .stage { order: -1; min-height: calc((100vw - 2 * var(--side)) * .625 + 232px); } .names ul { margin-bottom: 16px; } .names li button { font-size: 15px; padding: 7px 12px; }
 }
 @media (max-width: 600px) {
   body { font-size: 17px; }
-  .moving #journey #top { height: 230svh; } .moving .run { height: 245svh; } .moving .tour { height: 400svh; }
+  .moving #journey #top { height: 230svh; } .moving .run { height: 245svh; } .moving .tour { height: 375svh; }
   .moving .ward-run .pin { align-items: end; } .moving .ward-run .words { padding-bottom: 22px; }
   .floors { margin-top: 14px; line-height: 1.55; } .ward-run .note { margin-top: 8px; font-size: 16px; line-height: 1.4; }
   .moving .stages li, .moving .stops li { top: 60svh; }
+  .moving .tour-head div { top: 58svh; } .tour-head h2 { max-width: 8em; } .tour-head .note { margin-top: 10px; }
+  .moving .tour-head div::before { inset: -50px calc(0px - var(--side)); background: linear-gradient(#13101a00, #13101ad9 25%, #13101ad9 70%, #13101a00); }
   .moving .stops li::before { right: calc(0px - var(--side)); background: linear-gradient(#13101a00, #13101ad9 25%, #13101ad9 70%, #13101a00); }
   .moving .life { padding-left: 44px; } .pulse { margin-left: -8px; }
   .top { height: 64px; } #top h1 { padding-top: 76px; }

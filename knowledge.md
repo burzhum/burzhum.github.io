@@ -6,9 +6,9 @@ Read this before touching the repo. It is the rulebook for any AI agent working 
 
 Asrul's public portfolio, live at https://burzhum.github.io. This repo is **public**: everything committed here, including this file, is visible to anyone.
 
-- Design: "One flight" (27 Dec 2026). One camera driven by scroll: room, into the laptop screen, sunrise, night, the outage as five lines, the lines become a road, a hospital with ten floors for ten systems, nine app screens, dawn, then the paper page. Older designs are git tags `site-desk-2026` and `site-2026`; the light version between them is commit `67525e9`.
+- Design: "One flight" (27 Dec 2026). One camera driven by scroll: room, into the laptop screen, sunrise, night, the outage as five lines, the lines become a road, a hospital with ten floors for ten systems, a heading, nine app screens, dawn, then the paper page. "All the work" is one stage that plays through all 24 apps; the plain list in the HTML is its fallback without script. Older designs are git tags `site-desk-2026` and `site-2026`; the light version between them is commit `67525e9`.
 - Stack: plain JS + Vite. No framework, no runtime dependencies except one font. `src/world.js` = the WebGL2 scene (own shaders, no library), `src/main.js` = scroll to camera, outage timing, lower page effects, clips, `src/render.js` builds the lists into the HTML at build time, `src/drawings.js` = drawings for private apps (loaded when a row opens), `src/data/*` = content. Reduced motion, very short windows or no WebGL2 get a plain, unpinned page.
-- **Weight budget:** under 700 KB before the first scroll, including the nine app screens (fetched 700 ms after start so they never land on the first scroll). Own script about 10 KB gzipped. No 3D library, no smooth-scroll library, no `backdrop-filter`. `npm run qa` checks the weight.
+- **Weight budget:** under 700 KB before the first scroll (649 KB now), including the nine app screens (fetched 700 ms after start so they never land on the first scroll). Own script about 10 KB gzipped. No 3D library, no smooth-scroll library, no `backdrop-filter`. `npm run qa` checks the weight.
 - `bake/` renders the room picture (Sculta and Mitsuba, owner's laptop only). It still writes old night and 3D files; ship only `day.webp` and `day-small.webp`. Sculta is GPL: never add it as a dependency.
 - With reduced motion, a very short window or no script, the same page works unpinned.
 
@@ -57,7 +57,7 @@ Never weaken, skip, or edit either gate. Never add the client's name, its locati
 
 - The laptop position inside `day.webp` is written as numbers in `PIC` (`src/main.js`) and the `.near` clip path (`src/style.css`). Render a new room picture and both must be measured again.
 - The outage lines show order, not clock time. Never add a time scale.
-- The world is one canvas; everything else moves by transforms only. Never scale a large picture in CSS: the room as enlarged layers with a moving clip path is the suspected cause of the iPhone stutter at the start of the scroll. Draw every shader once at start (`warm` in `main.js`), so none is prepared mid-scroll.
+- The world is one canvas; everything else moves by transforms only. Never scale a large picture in CSS: the room as enlarged layers with a moving clip path is one early suspect for the iPhone stutter; it was not the whole cause (see `learnings/2026-12-27-first-scroll-stutter.md`). Draw every shader once at start, unseen, in `start()`, so none is prepared mid-scroll.
 - `overflow: clip`, never `hidden`, around anything sticky.
 - Phones fire `resize` when the address bar hides: `layout()` ignores height-only changes there on purpose.
 - Clips: never the `controls` attribute. One plays at a time, each hands over to the next when it ends. Two at once dropped the scroll to 36 fps.
