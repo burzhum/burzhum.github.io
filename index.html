@@ -1,159 +1,54 @@
 <!doctype html>
-<html lang="en" data-theme="day">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="author" content="Asrul H.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Asrul Hasni: I keep systems up. Then I build.</title>
-<meta name="description" content="Service delivery manager and builder with 20+ years in enterprise IT. Pull up a chair: this is my desk, and everything on it is real work. 24 apps in production.">
+<meta name="description" content="Service delivery manager and builder with 20+ years in enterprise IT. See how a hospital network came back in 11.5 hours, and the software I ship. 24 apps in production.">
 <link rel="canonical" href="https://burzhum.github.io/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://burzhum.github.io/">
 <meta property="og:title" content="Asrul Hasni: I keep systems up. Then I build.">
-<meta property="og:description" content="Service delivery manager and builder with 20+ years in enterprise IT. Pull up a chair: this is my desk, and everything on it is real work. 24 apps in production.">
+<meta property="og:description" content="Service delivery manager and builder with 20+ years in enterprise IT. See how a hospital network came back in 11.5 hours, and the software I ship. 24 apps in production.">
 <meta property="og:image" content="https://burzhum.github.io/og.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#2c231c">
+<meta name="theme-color" content="#f3ebdf">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="preload" as="image" href="/room/day-small.webp">
 <link rel="stylesheet" href="/src/style.css">
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="#desk">Asrul Hasni</a>
-  <nav aria-label="Main">
-    <a href="#kestrel-case">Case study</a>
-    <a href="#work">Skip to work</a>
-    <button id="shift" type="button" aria-pressed="false"><span class="sun" aria-hidden="true"></span><span class="txt">Night shift</span></button>
-  </nav>
+  <a class="brand" href="#top">Asrul Hasni</a>
+  <nav aria-label="Main"><a href="#outage-case">The outage</a><a href="#work">Work</a><a href="#me">Career</a><a class="btn" href="mailto:asrul.hasni@gmail.com?subject=CV%20request%20from%20%5Byour%20company%5D&amp;body=Hi%20Asrul%2C%20I%20saw%20your%20site.%20Please%20send%20your%20full%20CV.">Request CV</a></nav>
 </header>
 
 <main>
-<section id="desk" aria-label="My desk">
-  <img class="still day" src="/room/day-small.webp" alt="" width="1440" height="880">
-  <img class="still night" src="/room/night-small.webp" alt="" width="1440" height="880" loading="lazy">
-  <canvas id="room" aria-hidden="true"></canvas>
-  <div id="stage">
-
-    <article class="win side" data-win="about">
-      <div class="bar"><button class="title" type="button">About</button><a class="pill" href="#me">Career and CV</a><button class="close" type="button" aria-label="Back to the desk">×</button></div>
-      <div class="pad">
-        <h1>I keep systems up. Then I build.</h1>
-        <p>I run service delivery for a 1,200-bed government hospital. I also design and ship my own software, directing AI agents to write the code.</p>
-        <dl class="stats">
-          <div><dt>contract managed</dt><dd>RM32M</dd></div>
-          <div><dt>years in the trade</dt><dd>20+</dd></div>
-          <div><dt>apps in production</dt><dd>24</dd></div>
-        </dl>
-        <p class="links"><a href="mailto:asrul.hasni@gmail.com">Email</a><a href="https://www.linkedin.com/in/asrul-hasni" target="_blank" rel="noopener">LinkedIn</a><a href="https://github.com/burzhum" target="_blank" rel="noopener">GitHub</a></p>
-      </div>
-    </article>
-
-    <article class="win main" data-win="kestrel">
-      <div class="bar"><button class="title" type="button">Kestrel</button><span class="sub">maintenance, done and signed</span><a class="pill" href="#kestrel-case">Read the case study</a><button class="close" type="button" aria-label="Back to the desk">×</button></div>
-      <video muted loop playsinline preload="none" width="1440" height="900" poster="/media/kestrel-desk.webp" data-src="/media/kestrel-desk-s.mp4" aria-label="Kestrel on a manager's screen: assets, rounds, then a finished job is approved"></video>
-    </article>
-
-    <article class="win side" data-win="ops" data-state="calm">
-      <div class="bar"><button class="title" type="button">Operations</button><span class="lamp" aria-hidden="true"></span><button class="close" type="button" aria-label="Back to the desk">×</button></div>
-      <div class="pad">
-        <p class="big"><b id="ops-num">99.90%</b><span id="ops-label">availability target</span></p>
-        <ol id="ops-log"></ol>
-        <button id="hold" type="button" hidden>Hold to restore</button>
-        <button id="replay" class="quiet" type="button">Replay the day it all went down</button>
-        <p class="note">Real incidents. <a href="#outage-case">How it was fixed</a></p>
-        <p class="vh" id="say" role="status"></p>
-      </div>
-    </article>
-
-    <article class="win shotwin" data-win="kodira">
-      <div class="bar"><button class="title" type="button">Kodira Works</button><button class="close" type="button" aria-label="Back to the desk">×</button></div>
-      <button class="shot" type="button" tabindex="-1" aria-hidden="true"><img src="/media/site-kodira.webp" alt="" width="960" height="600"></button>
-      <div class="pad"><p>A public site you fly through, and behind it a private portal for quotes, invoices and renewals.</p><p class="links"><a href="https://kodira-works.com" target="_blank" rel="noopener">kodira-works.com</a></p></div>
-    </article>
-    <article class="win shotwin" data-win="kilatos">
-      <div class="bar"><button class="title" type="button">KilatOS</button><button class="close" type="button" aria-label="Back to the desk">×</button></div>
-      <button class="shot" type="button" tabindex="-1" aria-hidden="true"><img src="/media/site-kilatos.webp" alt="" width="960" height="600"></button>
-      <div class="pad"><p>A car-wash business in three connected apps: book as a customer, dispatch as admin, run the job as the washer. Product concept, live demo.</p><p class="links"><a href="https://kodira-works.com/kilatos/" target="_blank" rel="noopener">Try the demo</a></p></div>
-    </article>
-    <article class="win shotwin" data-win="zienz">
-      <div class="bar"><button class="title" type="button">Zienz Tech</button><button class="close" type="button" aria-label="Back to the desk">×</button></div>
-      <button class="shot" type="button" tabindex="-1" aria-hidden="true"><img src="/media/site-zienz.webp" alt="" width="960" height="600"></button>
-      <div class="pad"><p>A software supplier's whole catalogue: 36 products, each with its own page, and an enquiry that opens in WhatsApp.</p><p class="links"><a href="https://zienztech.com" target="_blank" rel="noopener">zienztech.com</a></p></div>
-    </article>
-    <article class="win shotwin" data-win="aries">
-      <div class="bar"><button class="title" type="button">Aries Engineering</button><button class="close" type="button" aria-label="Back to the desk">×</button></div>
-      <button class="shot" type="button" tabindex="-1" aria-hidden="true"><img src="/media/site-aries.webp" alt="" width="960" height="600"></button>
-      <div class="pad"><p>An industrial automation firm, rebuilt around a robot arm that follows your cursor.</p><p class="links"><a href="https://www.ariesgroups.com" target="_blank" rel="noopener">ariesgroups.com</a></p></div>
-    </article>
-    <article class="win shotwin" data-win="village">
-      <div class="bar"><button class="title" type="button">Village Platform</button><button class="close" type="button" aria-label="Back to the desk">×</button></div>
-      <button class="shot" type="button" tabindex="-1" aria-hidden="true"><img src="/media/site-kampungku.webp" alt="" width="960" height="600"></button>
-      <div class="pad"><p>Notices, complaints, hall bookings and local jobs for one village, in one place instead of a dozen chat groups.</p><p class="links"><a href="https://zienztech.com/kampungku/" target="_blank" rel="noopener">zienztech.com/kampungku</a></p></div>
-    </article>
-    <article class="win shotwin" data-win="grotto">
-      <div class="bar"><button class="title" type="button">The Hidden Grotto</button><button class="close" type="button" aria-label="Back to the desk">×</button></div>
-      <button class="shot" type="button" tabindex="-1" aria-hidden="true"><img src="/media/site-grotto.webp" alt="" width="960" height="600"></button>
-      <div class="pad"><p>The online game I played in 1998, dead for two decades, fixed and put back online.</p><p class="links"><a href="https://www.hiddengrotto.org" target="_blank" rel="noopener">hiddengrotto.org</a></p></div>
-    </article>
-
-    <div id="pocket" aria-hidden="true"><video muted loop playsinline preload="none" tabindex="-1" width="780" height="1560" poster="/media/kestrel-phone.webp" data-src="/media/kestrel-phone-s.mp4"></video></div>
-  </div>
-  <nav id="dock" aria-label="Windows on the desk"></nav>
-</section>
-
-<div id="surface">
-<article id="kestrel-case">
-  <header class="case">
-    <p class="kicker">Case study</p>
-    <h2>Kestrel: proof the work was done</h2>
-    <p class="lead">Company IT teams lose track of equipment in spreadsheets. A row says "serviced", but nobody can show who did it, what was checked, or who signed it off. I built a product where the proof writes itself. Follow one job across the desk.</p>
-  </header>
-
-  <div class="job">
-    <div class="scene">
-      <section class="step">
-        <div class="words"><h3>Done, on a phone</h3><p>Today's work is on the technician's first screen. Each check is one tap: Ok, Fail or N/A. Answers save as they go, so there is nothing to type up later.</p><p>The clip is one whole job: 12 checks, 3 readings, submitted.</p></div>
-        <div class="prop phone"><video muted loop playsinline preload="none" width="780" height="1560" poster="/media/kestrel-phone.webp" data-src="/media/kestrel-phone.mp4" aria-label="A technician completes a job in Kestrel on a phone"></video></div>
-      </section>
-      <section class="step">
-        <div class="words"><h3>Checked, by someone else</h3><p>The same job on the manager's screen, reviewed and approved. If something is missing, it goes back with a reason, to the top of the technician's list.</p></div>
-        <div class="prop wide"><video muted loop playsinline preload="none" width="1440" height="900" poster="/media/kestrel-desk.webp" data-src="/media/kestrel-desk.mp4" aria-label="A manager reviews and approves the same job on a computer"></video></div>
-      </section>
-      <section class="step">
-        <div class="words"><h3>Proven, on paper</h3><p>Approve, and the report exists: who, what, when and every answer, with English and Malay headings. This is the real file from the job in the clip.</p></div>
-        <img class="prop report" src="/media/kestrel-report.webp" width="1191" height="1684" loading="lazy" alt="Preventive maintenance report for PC-006, approved, with every check listed">
-      </section>
-      <section class="step">
-        <div class="words"><h3>Built to be trusted</h3><ul>
-          <li>Each customer's data sits in its own separate database.</li>
-          <li>Technicians, approvers and admins each have their own role.</li>
-          <li>React, Express and SQLite: small enough for one person to run properly.</li>
-        </ul></div>
-      </section>
+<section id="top" aria-label="Introduction">
+  <div class="pin">
+    <h1>I keep systems up. Then I build.</h1>
+    <div class="room">
+      <img class="far" src="/room/day-small.webp" srcset="/room/day-small.webp 1440w, /room/day.webp 2592w" sizes="(max-width: 760px) 720px, 100vw" alt="My desk by a tall window, a laptop open on it" width="2592" height="1584" fetchpriority="high">
+      <img class="near" src="/room/day-small.webp" srcset="/room/day-small.webp 1440w, /room/day.webp 2592w" sizes="(max-width: 760px) 720px, 100vw" alt="" width="2592" height="1584">
+    </div>
+    <div class="dawn">
+      <svg viewBox="0 0 924 612" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="sky" x1=".1" y1=".6" x2=".7" y2="0"><stop stop-color="#efab7c"/><stop offset=".55" stop-color="#f3cfa3"/><stop offset="1" stop-color="#f4e1c0"/></linearGradient></defs><path fill="url(#sky)" d="M0 0h924v612H0z"/><g id="waves"><path fill="#bf4a2c" d="M0 314C40 345 80 354 118 354 170 354 200 337 250 337 310 337 360 365 408 365 480 365 540 288 636 288 680 288 710 298 750 298 810 298 860 260 924 257V612H0z"/><path fill="#6f2f2d" d="M0 457C90 457 130 361 240 361 300 361 340 382 395 382 430 382 460 375 495 375 590 375 640 461 718 461 780 461 840 405 924 404V612H0z"/><path fill="#1d1928" d="M0 474C40 460 70 445 108 445 190 445 250 550 342 550 430 550 480 484 570 479 660 476 710 454 772 454 840 454 880 500 924 520V612H0z"/></g></svg>
+    </div>
+    <div class="intro">
+      <p>I run service delivery for a 1,200-bed government hospital. I also design and ship my own software, directing AI agents to write the code.</p>
+      <dl><div><dt>contract managed</dt><dd>RM32M</dd></div><div><dt>years in the trade</dt><dd>20+</dd></div><div><dt>apps in production</dt><dd>24</dd></div></dl>
     </div>
   </div>
-  <p class="case after"><a class="btn" href="https://kestrel.kodira-works.com" target="_blank" rel="noopener">See Kestrel</a><span class="fine">Footage is the real product with a made-up company. Filmed 17 December 2026.</span></p>
-</article>
+</section>
 
-<article id="outage-case" class="case">
-  <p class="kicker">Case study</p>
-  <h2>The day a hospital lost its network</h2>
-  <p class="lead">December 2025, a 1,200-bed government hospital. A loop in the wiring took down every system at once. Getting it all back took 11.5 hours, and it was not quite over.</p>
-  <div class="plan paper">
-    <div class="follow">
-      <div class="board">
-        <svg class="map" viewBox="0 0 480 424" aria-hidden="true">
-          <g data-n="records"><path d="M240 210 240 48"/><rect x="166" y="21" width="148" height="54" rx="7"/><text x="240" y="45">Patient records</text><text class="state" x="240" y="64"></text></g>
-          <g data-n="emergency"><path d="M240 210 78 118"/><rect x="4" y="91" width="148" height="54" rx="7"/><text x="78" y="115">Emergency</text><text class="state" x="78" y="134"></text></g>
-          <g data-n="pathology"><path d="M240 210 78 300"/><rect x="4" y="273" width="148" height="54" rx="7"/><text x="78" y="297">Pathology</text><text class="state" x="78" y="316"></text></g>
-          <g data-n="imaging"><path d="M240 210 402 118"/><rect x="328" y="91" width="148" height="54" rx="7"/><text x="402" y="115">Imaging</text><text class="state" x="402" y="134"></text></g>
-          <g data-n="critical"><path d="M240 210 402 300"/><rect x="328" y="273" width="148" height="54" rx="7"/><text x="402" y="297">Critical care</text><text class="state" x="402" y="316"></text></g>
-          <g data-n="loop"><path d="M240 210V312"/><ellipse cx="240" cy="362" rx="92" ry="52"/><rect x="166" y="335" width="148" height="54" rx="7"/><text x="240" y="359">Old switches</text><text class="state" x="240" y="378"></text></g>
-          <g class="core"><rect x="186" y="182" width="108" height="56" rx="7"/><text x="240" y="215">Core</text></g>
-        </svg>
-      </div>
-      <ol class="stages">
+<article id="outage-case">
+  <header class="wrap">
+    <h2>The day a hospital lost its network</h2>
+    <p class="lead">December 2025. A loop in the wiring took down every system at once. Getting it all back took 11.5 hours, and it was not quite over.</p>
+  </header>
+  <div class="run"><div class="pin">
+    <div class="trace" aria-hidden="true"><div class="window"><svg></svg></div><ul class="riders"></ul></div>
+    <ol class="stages">
         <li><h3>Three days before</h3><p>The network is already getting worse. Nothing has fully failed yet.</p></li>
         <li><h3>12:30 PM. Everything stops</h3><p>Patient records, imaging, critical care, internet and wireless go down together. The hospital switches to its manual continuity plan to keep patients moving.</p></li>
         <li><h3>Shrink it before finding it</h3><b class="call">My call</b><p>I cut emergency and pathology off from the core, and imaging and critical care were isolated too. A loop floods a network with its own traffic, so containing it comes before locating it.</p></li>
@@ -161,7 +56,8 @@
         <li><h3>Hold two systems back</h3><b class="call">My call</b><p>Each time imaging and critical care were reconnected, the network turned unstable again. I kept them off until we found the second fault: the routes to imaging did not agree.</p></li>
         <li><h3>Midnight. Full service</h3><b class="call">My call</b><p>Links went back one at a time, each checked before the next. Every service was tested, then the continuity plan was stood down.</p></li>
       </ol>
-    </div>
+  </div></div>
+  <div class="wrap">
     <h3>It was not one bad day</h3>
     <ol class="three">
       <li><b>November</b><p>Loops between network rooms cause on-and-off failures for just over a day. Found and disconnected.</p></li>
@@ -176,41 +72,54 @@
   </div>
 </article>
 
-<section id="work" class="case">
+<article id="kestrel-case" class="wrap">
+  <h2>Kestrel: proof the work was done</h2>
+  <p class="lead">Company IT teams lose track of equipment in spreadsheets. A row says "serviced", but nobody can show who did it, what was checked, or who signed it off. I built a product where the proof writes itself.</p>
+  <div class="shots">
+    <video class="desk" muted playsinline preload="none" width="1200" height="750" poster="/media/kestrel-desk.webp" data-src="/media/kestrel-desk.mp4" aria-label="A manager reviews and approves the same job on a computer"></video>
+    <video class="phone" muted playsinline preload="none" width="480" height="960" poster="/media/kestrel-phone.webp" data-src="/media/kestrel-phone.mp4" aria-label="A technician completes a job in Kestrel on a phone"></video>
+    <img class="report" src="/media/kestrel-report.webp" width="1191" height="1684" loading="lazy" decoding="async" alt="Preventive maintenance report for PC-006, approved, with every check listed">
+  </div>
+  <ol class="three">
+    <li><b>Done, on a phone</b><p>Each check is one tap: Ok, Fail or N/A. The clip is one whole job: 12 checks, 3 readings, submitted.</p></li>
+    <li><b>Checked, by someone else</b><p>The manager reviews the same job and approves it. If something is missing, it goes back with a reason.</p></li>
+    <li><b>Proven, on paper</b><p>Approve, and the report exists: who, what, when and every answer. This is the real file from the clip.</p></li>
+  </ol>
+  <p class="fine">Each customer's data sits in its own separate database. Technicians, approvers and admins each have their own role. React, Express and SQLite: small enough for one person to run properly.</p>
+  <p class="acts"><a class="btn" href="https://kestrel.kodira-works.com" target="_blank" rel="noopener">See Kestrel</a><button id="clips" class="plain" type="button" hidden>Pause the clips</button><span class="fine">Real product, made-up company. Filmed 17 December 2026.</span></p>
+</article>
+
+<section id="work" class="wrap">
   <h2>All the work</h2>
-  <div id="index"></div>
-  <dialog id="sheet"><button class="shut" type="button" aria-label="Close">×</button><div id="sheet-in"></div></dialog>
+  <!--work-->
 </section>
 
-<section id="me" class="case">
-  <div class="book paper">
-    <div class="page">
-      <h2>Twenty years of keeping things running</h2>
-      <img class="photo" src="/media/asrul.webp" alt="Asrul Hasni" width="640" height="640" loading="lazy">
-      <p class="lead">Today I run service delivery for a 1,200-bed government hospital, and ship production software by directing AI agents. Architecture, operations, deployment and verification are mine.</p>
-      <p><a class="btn" href="mailto:asrul.hasni@gmail.com?subject=CV%20request%20from%20%5Byour%20company%5D&amp;body=Hi%20Asrul%2C%20I%20saw%20your%20site.%20Please%20send%20your%20full%20CV.">Request my CV</a></p>
-      <h3>How I build</h3>
-      <dl class="how">
+<section id="me" class="wrap">
+  <h2>Twenty years of keeping things running</h2>
+  <div class="who">
+    <div><img src="/media/asrul.webp" alt="Asrul Hasni" width="640" height="640" loading="lazy"><p>Architecture, operations, deployment and verification are mine. AI agents write the code under instruction.</p></div>
+    <ol id="career"><!--career--></ol>
+  </div>
+  <h3>How I build</h3>
+  <dl class="how">
         <div><dt>Architect</dt><dd>I define the system: data model, boundaries, how it can fail, where it will run.</dd></div>
         <div><dt>Direct</dt><dd>AI agents write the code under instruction. I question every decision that matters.</dd></div>
         <div><dt>Verify</dt><dd>Nothing ships on faith. Every page is opened, every role is tested, and the evidence goes in the report.</dd></div>
         <div><dt>Operate</dt><dd>I run what I ship: monitoring, backups, alerts and incident response.</dd></div>
       </dl>
-    </div>
-    <div class="page"><h3>Where I have worked</h3><ol id="career"></ol></div>
-  </div>
-  <h3 class="shelf">Skills</h3>
-  <dl id="skills"></dl>
+  <h3>Skills</h3>
+  <dl id="skills"><!--skills--></dl>
 </section>
-
-<footer class="case end">
-  <h2>Pull up a chair</h2>
-  <p>Based in Putrajaya, Malaysia. <a href="mailto:asrul.hasni@gmail.com">asrul.hasni@gmail.com</a>, <a href="https://www.linkedin.com/in/asrul-hasni" target="_blank" rel="noopener">LinkedIn</a>, <a href="https://github.com/burzhum" target="_blank" rel="noopener">GitHub</a></p>
-  <p><a class="btn" href="mailto:asrul.hasni@gmail.com?subject=CV%20request%20from%20%5Byour%20company%5D&amp;body=Hi%20Asrul%2C%20I%20saw%20your%20site.%20Please%20send%20your%20full%20CV.">Request my CV</a></p>
-  <p class="fine">Built by Asrul H.</p>
-</footer>
-</div>
 </main>
+
+<footer>
+  <svg viewBox="0 240 924 320" preserveAspectRatio="none" aria-hidden="true"><use href="#waves"/></svg>
+  <div class="wrap">
+    <h2>Something that has to stay up?</h2>
+    <p class="acts"><a class="btn" href="mailto:asrul.hasni@gmail.com?subject=CV%20request%20from%20%5Byour%20company%5D&amp;body=Hi%20Asrul%2C%20I%20saw%20your%20site.%20Please%20send%20your%20full%20CV.">Request my CV</a><a href="mailto:asrul.hasni@gmail.com">asrul.hasni@gmail.com</a><a href="https://www.linkedin.com/in/asrul-hasni" target="_blank" rel="noopener">LinkedIn</a><a href="https://github.com/burzhum" target="_blank" rel="noopener">GitHub</a></p>
+    <p class="fine">Putrajaya, Malaysia. Built by Asrul H.</p>
+  </div>
+</footer>
 <script type="module" src="/src/main.js"></script>
 </body>
 </html>

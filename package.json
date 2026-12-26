@@ -2,7 +2,7 @@
   "name": "burzhum.github.io",
   "author": "Asrul H.",
   "private": true,
-  "version": "2.0.0",
+  "version": "3.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -12,10 +12,7 @@
     "qa": "node tools/qa.mjs"
   },
   "dependencies": {
-    "@fontsource-variable/bricolage-grotesque": "^5.3.2",
-    "@fontsource-variable/inter": "^5.3.2",
-    "@fontsource/jetbrains-mono": "^5.3.1",
-    "three": "^0.184.0"
+    "@fontsource-variable/bricolage-grotesque": "^5.3.2"
   },
   "devDependencies": {
     "vite": "^8.4.4",

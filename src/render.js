@@ -1,0 +1,49 @@
+// Builds the work, career and skills lists from src/data at build time, so the page arrives finished and needs no script to show them.
+import { projects } from './data/projects.js'
+import { experience } from './data/experience.js'
+import { skills } from './data/skills.js'
+
+const t = s => s.replace(/\s*—\s*/g, ', ').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;')
+const SHOTS = { Kestrel: 'kestrel-desk', KilatOS: 'site-kilatos', 'E46 BCOM': 'site-bcom', 'Kancil Kira': 'site-kancil', 'hiddengrotto.org': 'site-grotto', 'Village Community Platform': 'site-kampungku', 'Aries Engineering': 'site-aries', 'Zienz Tech': 'site-zienz', 'Kodira Works': 'site-kodira' }
+const TEASE = {
+  Kestrel: 'Every asset, maintenance round and loan in one place, with jobs signed off on a phone.',
+  KilatOS: 'Booking, dispatch and field work for a mobile car wash, in three connected apps.',
+  'E46 BCOM': 'A car club’s home as one 3D night drive, with the member platform behind it.',
+  'Kancil Kira': 'Maths practice for Years 1 to 6, where every right answer hops Sang Kancil across a crocodile.',
+  'hiddengrotto.org': 'The home page of the online game I played in 1998, now back online.',
+  'Quran Reading Tracker': 'Progress rings, recitations reviewed online, and a video certificate at the end.',
+  'Village Community Platform': 'Announcements, complaints, hall bookings and local jobs in one place.',
+  Kapsyen: 'One product in, ready-to-post captions out for three platforms.',
+  'AI Office': 'A live pixel office where each AI agent walks to its own desk.',
+  GrottoMud: 'The 1998 game itself: about 25 old bugs fixed, moved to 64-bit, players back in.',
+  'Grotto Client': 'One-click installers so friends can play without fiddling with old tools.',
+  'Aries Engineering': 'An industrial-automation site with a robot arm that follows your cursor.',
+  'Zienz Tech': 'A 3D home page, and a page for each of 36 products.',
+  'Kodira Works': 'A public site you scroll through in 3D, with a private business portal behind it.',
+}
+const title = p => p.name.split(' — ')[0]
+const link = (l, body = t(l.label)) => `<a href="${t(l.href)}" target="_blank" rel="noopener">${body}</a>`
+const story = p => (p.desc ? `<p>${t(p.desc)}</p>` : `<dl><div><dt>Problem</dt><dd>${t(p.problem)}</dd></div><div><dt>What I built</dt><dd>${t(p.solution)}</dd></div></dl>`) + `<p class="fine">Built with ${t(p.stack.join(', '))}</p>`
+
+const card = p => {
+  const name = title(p), l = p.links[0]
+  return `<li class="card"><img src="/media/${SHOTS[name]}.webp" alt="" width="960" height="600" loading="lazy" decoding="async"><h4>${link(l, t(name))}</h4><p>${t(TEASE[name])}</p><details><summary>More<span class="vh"> about ${t(name)}</span></summary>${story(p)}</details></li>`
+}
+const row = p => {
+  const name = title(p)
+  return `<li><details class="row" data-app="${t(name)}"><summary><h4>${t(name)}</h4><span>${t(p.impact || TEASE[name])}</span></summary><div class="open"><div class="draw-in"></div><div>${story(p)}${p.links ? `<p>${link(p.links[0])}</p>` : p.private ? '<p class="fine">Private. Demo on request.</p>' : ''}</div></div></details></li>`
+}
+const group = (cls, head, note, list) => {
+  const shots = list.filter(p => SHOTS[title(p)]).sort((a, b) => (a.name === 'Kestrel') - (b.name === 'Kestrel')), // Kestrel has its own section above
+    rows = list.filter(p => !SHOTS[title(p)])
+  return `<section class="${cls}"><h3>${head}</h3><p class="note">${note}</p>${shots.length ? `<ul class="cards">${shots.map(card).join('')}</ul>` : ''}${rows.length ? `<ul class="rows">${rows.map(row).join('')}</ul>` : ''}</section>`
+}
+
+export const parts = {
+  work: () => group('own', 'My own', 'Products and side projects.', projects.publicTrack)
+    + group('client', 'For clients', 'Live on their own domains.', projects.clientTrack)
+    + group('ward', 'For a government hospital', 'Ten systems on a private network, so you get drawings instead of screenshots.', projects.enterpriseTrack),
+  career: () => experience.map(j => `<li><time>${j.years.replace(' — ', ' to ')}</time><div><h4>${t(j.title)}</h4><p>${t(j.company)}</p><ul>${j.points.map(x => `<li>${t(x)}</li>`).join('')}</ul></div></li>`).join(''),
+  skills: () => skills.map(s => `<div><dt>${t(s.group[0] + s.group.slice(1).toLowerCase().replace('ai-', 'AI-').replace('+', 'and'))}</dt><dd>${t(s.items.join(', '))}</dd></div>`).join(''),
+}
+export const fill = html => html.replace(/<!--(work|career|skills)-->/g, (_, k) => parts[k]())

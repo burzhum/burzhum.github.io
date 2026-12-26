@@ -6,11 +6,11 @@ Read this before touching the repo. It is the rulebook for any AI agent working 
 
 Asrul's public portfolio, live at https://burzhum.github.io. This repo is **public**: everything committed here, including this file, is visible to anyone.
 
-- Design: "Sit at my desk" (Dec 2026). A rendered room with glass windows floating around a laptop, then the same desk carries on below it (`#surface`): one Kestrel job crosses the wood as you scroll, the apps lie on it as photo prints, and the career is an open notebook. The previous design is git tag `site-2026`.
-- Stack: plain JS + Vite + three.js. No framework. `src/room.js` = the 3D room and windows, `src/main.js` = page behaviour, `src/drawings.js` = the small drawings for apps without a public screen, `src/data/*` = career, skills and projects.
-- `bake/` models and renders the room picture (Sculta and Mitsuba, owner's laptop only, set `SCULTA` to the program path). Ship only the exported files in `public/room`. Sculta is GPL: never add it as a dependency.
-- `bake/desk.py` makes the seamless wood for `#surface` (`public/room/desk.webp`) from the room's walnut texture; the command is at the top of the file.
-- Without 3D graphics, or with `?flat`, the same page works as plain panels.
+- Design: "Into the laptop" (27 Dec 2026), made light on purpose because the 3D desk felt heavy. Scrolling flies the camera from a picture of the room into the laptop screen; the sunrise on it becomes the page. Then the outage: five services as five lines that collapse and climb back. Everything else is quiet. Older designs are git tags `site-desk-2026` and `site-2026`.
+- Stack: plain JS + Vite. No framework, no runtime dependencies except one font. `src/render.js` builds the work, career and skills lists into the HTML at build time, `src/main.js` = room, outage lines, clips, `src/drawings.js` = drawings for private apps (loaded when a row opens), `src/data/*` = content.
+- **Weight budget:** first view under 350 KB, own script under 5 KB gzipped, no WebGL, no smooth-scroll library, no `backdrop-filter`. `npm run qa` fails above it.
+- `bake/` renders the room picture (Sculta and Mitsuba, owner's laptop only). It still writes old night and 3D files; ship only `day.webp` and `day-small.webp`. Sculta is GPL: never add it as a dependency.
+- With reduced motion, a very short window or no script, the same page works unpinned.
 
 ## Commands
 
@@ -19,7 +19,7 @@ npm ci
 npm run dev        # http://127.0.0.1:4927
 npm test           # must stay green
 npm run build      # must succeed before any push
-npm run qa         # needs npm run preview running; real Chrome, all sizes, keyboard, links, speed
+npm run qa         # needs npm run preview running; real Chrome, all sizes, weight, speed
 ```
 
 Run the speed part of `qa` with no video playing elsewhere: it shares the graphics chip.
@@ -47,23 +47,19 @@ Never weaken, skip, or edit either gate. Never add the client's name, its locati
 - Cards are for recruiters: lead with the outcome, not the mechanics. Stack chips may keep tech names.
 - No adoption or impact metrics that depend on the client's usage (e.g. "alerts cut from X to Y").
 - Tracks in `src/data/projects.js`: `publicTrack` (personal; `private: true` renders "private · demo on request"), `clientTrack` (named only with client consent), `enterpriseTrack` (always anonymised).
-- **New app:** add it to `src/data/projects.js`, give it a screenshot (`SHOTS` in `src/main.js`) or a drawing (`src/drawings.js`), and a `TEASE` line. Update the app count in `index.html` (3 places) and `tests/data.test.js`. Current total: 24 (11 + 3 + 10).
+- **New app:** add it to `src/data/projects.js`, give it a screenshot (`SHOTS` in `src/render.js`) or a drawing (`src/drawings.js`), and a `TEASE` line in `src/render.js`. Update the app count in `index.html` (3 places) and `tests/data.test.js`. Current total: 24 (11 + 3 + 10).
 - Career years: "20+" (started 2006). `18+ TB` lines are storage, not years.
-- Outage case study (`#outage-case`) and the desk replay: facts come from the incident reports and the owner's own answers (24 Dec 2026). The reports give only 12:30 PM and midnight, so never add other clock times. Month only, no exact dates, room names or device models. "My call" marks only decisions the owner confirmed as theirs.
+- Outage case study (`#outage-case`): facts come from the incident reports and the owner's own answers (24 Dec 2026). The reports give only 12:30 PM and midnight, so never add other clock times. Month only, no exact dates, room names or device models. "My call" marks only decisions the owner confirmed as theirs.
 - Do not showcase anything not live (no vaporware).
 - Use the typographic apostrophe ’ inside single-quoted JS strings, as the data files already do.
 
 ## Gotchas (each one cost a debug cycle)
 
-- `overflow: hidden` plus rounded corners on an element placed in 3D makes clicks fall through it. Round the image or video itself.
-- Use `overflow: clip`, not `hidden`, on the stage: focus can scroll a hidden container and slide the text off its glass.
-- Never nest CSS 3D layers (no `CSS3DRenderer`): it breaks in Safari. Each window gets one worked-out transform in `placeHtml()`, plain 2D on phones.
-- Desktop menu = the row of small screens, always visible; Kestrel takes the open project's place in it. The icon dock is for phones only.
-- Run browser checks that use the graphics chip one at a time: in parallel the page thinks the machine is slow and drops to the plain view.
-- Test in Safari's and Firefox's engines (Playwright WebKit and Firefox) before every push that touches the desk. `npm run qa` is Chrome only.
-- Clips: never use the `controls` attribute. `loop` alone is not enough: Safari's engine can stop at the end, so `main.js` restarts them (`v.want`).
-- Desk clips (`*-s.mp4`) are 12 fps footage stored at 60 fps on purpose. A low-rate video slows the whole page to 30 fps.
-- The Kestrel job (`.job`) is pinned and moved by scroll only on windows at least 1000 x 560 with motion allowed; everywhere else it is a plain stack. Its stops are `PATHS` in `src/main.js`. After moving one, check short, wide and 1000 px windows: positions follow the width, sizes follow the height.
-- Only the clip being talked about plays while the job is pinned (`v.aside`). Two clips decoding at once dropped the scroll to 36 fps.
-- `#surface` is dark; anything on paper needs the `.paper` colours or its text disappears into the wood.
-- Details: `learnings/2026-12-17-spatial-desk-traps.md`.
+- The laptop position inside `day.webp` is written as numbers in `PIC` (`src/main.js`) and the `.near` clip path (`src/style.css`). Render a new room picture and both must be measured again.
+- The outage lines show order, not clock time. Never add a time scale.
+- Scroll work is transforms and one clip path only. Keep `will-change: transform` on the room pictures, or Chrome redraws them at every size.
+- `overflow: clip`, never `hidden`, around anything sticky.
+- Phones fire `resize` when the address bar hides: `layout()` ignores height-only changes there on purpose.
+- Clips: never the `controls` attribute. One plays at a time, each hands over to the next when it ends. Two at once dropped the scroll to 36 fps.
+- Run browser speed checks one at a time, with no video playing elsewhere.
+- Test in Safari's and Firefox's engines (Playwright WebKit and Firefox) before pushing scroll changes. `npm run qa` is Chrome only.
