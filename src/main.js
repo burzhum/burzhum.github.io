@@ -1,3 +1,4 @@
+// Built by Asrul H.
 import { projects } from './data/projects.js'
 import { experience } from './data/experience.js'
 import { drawings } from './drawings.js'
