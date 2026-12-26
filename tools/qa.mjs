@@ -14,7 +14,7 @@ const check = async ([name, [width, height, mobile]], n) => {
   const moving = await p.ev(`document.documentElement.classList.contains('moving')`); ok(`${name}: pinned stages ${height < 480 ? 'off' : 'on'}`, moving === height >= 480)
   if (moving) {
     for (let k = 0; k < 40 && await p.ev(`document.querySelector('.room').style.visibility!=='hidden'`); k++) await wait(100)
-    await to(p, '#top', .98); await wait(900)
+    await to(p, '#top', .98); await wait(900); for (let k = 0; k < 20 && await p.ev(`+document.querySelector('.intro').style.opacity!==1`); k++) await wait(100)
     ok(`${name}: world covers the window`, await p.ev(`(()=>{const r=document.querySelector('#world').getBoundingClientRect();return r.left<=0&&r.top<=1&&r.right>=innerWidth&&r.bottom>=innerHeight})()`))
     ok(`${name}: intro readable, above the hills`, await p.ev(`(()=>{const i=document.querySelector('.intro'),d=document.querySelector('.intro dl').getBoundingClientRect();return +i.style.opacity===1&&d.bottom<innerHeight*.56})()`), await p.ev(`Math.round(document.querySelector('.intro dl').getBoundingClientRect().bottom/innerHeight*100)+'%'`))
     for (const [n, f] of [.08, .25, .42, .55, .794, .98].entries()) {
@@ -46,9 +46,7 @@ const check = async ([name, [width, height, mobile]], n) => {
     ok(`${name}: stage plays by itself`, await p.ev(`document.querySelector('.card h4').textContent`) !== was)
     await p.ev(`document.querySelectorAll('img').forEach(i=>i.loading='eager')`); await wait(600)
     ok(`${name}: pictures load`, await p.ev(`[...document.images].every(i=>i.complete&&i.naturalWidth)`))
-    await p.ev(`document.querySelector('video.phone').scrollIntoView({block:'center'})`); await wait(1500)
-    ok(`${name}: one clip plays`, await p.ev(`[...document.querySelectorAll('video')].filter(v=>!v.paused).length`) === 1)
-    await p.ev(`document.querySelector('#clips').click()`); ok(`${name}: clips pause`, await p.ev(`[...document.querySelectorAll('video')].every(v=>v.paused)`))
+
   }
   if (moving) {
     const seen = []; for (let i = 0; i < 6; i++) { await to(p, '.shelf', (i * .128 + .36) * 1.3 / .95 - .45 / .95 + .02); await wait(350); seen.push(await p.ev(`(()=>{const b=document.querySelectorAll('#skills div')[${i}],r=b.getBoundingClientRect();return !b.style.transform&&r.top>=0&&r.bottom<=innerHeight})()`)) }

@@ -95,18 +95,12 @@ async function fetchScreens() {
 }
 
 /* ---------- smaller effects under the world: transforms only ---------- */
-const shots = $('.shots'), desk = $('.desk'), phone = $('.phone'), paper = $('.report'), pulse = $('.pulse'), pulseIn = $('.pulse svg'), dot = $('.pulse i'), career = $('#career'), foot = $('footer'), shelf = $('#skills'), books = [...shelf.children], hills = $$('footer > svg')
+const pulse = $('.pulse'), pulseIn = $('.pulse svg'), dot = $('.pulse i'), career = $('#career'), foot = $('footer'), shelf = $('#skills'), books = [...shelf.children], hills = $$('footer > svg')
 let drawn = false
 function below() {
   if (G && L && scrollY < L.end - L.vh * .8) return // nothing here is near yet, and asking would lay it all out
   if (!drawn) { drawn = true; drawPulse() }
-  const vh = innerHeight, a = shots.getBoundingClientRect(), c = career.getBoundingClientRect(), f = foot.getBoundingClientRect(), s = shelf.parentNode.parentNode.getBoundingClientRect() // read all, then write
-  if (a.top < vh * 1.3 && a.bottom > -vh) {
-    const k = smooth(range(a.top, vh, vh * .22)), m = smooth(range(a.top, vh * .7, vh * .08)), n = 1 - k
-    desk.style.transform = n ? `perspective(1400px) translate3d(0, ${n * 60}px, 0) rotateX(${n * 48}deg) scale(${.82 + k * .18})` : ''
-    phone.style.transform = m < 1 ? `translate3d(${(1 - m) * -40}px, ${(1 - m) * 70}%, 0) rotate(${(1 - m) * -14}deg)` : ''
-    paper.style.transform = m < 1 ? `translate3d(${(m - 1) * 70}%, ${(1 - m) * 12}%, 0) rotate(${(m - 1) * 9}deg)` : ''
-  }
+  const vh = innerHeight, c = career.getBoundingClientRect(), f = foot.getBoundingClientRect(), s = shelf.parentNode.parentNode.getBoundingClientRect() // read all, then write
   if (c.top < vh && c.bottom > -vh) { const at = clamp((vh * .62 - c.top) / c.height) * c.height; pulse.style.transform = `translate3d(0, ${at - c.height}px, 0)`; pulseIn.style.transform = `translate3d(0, ${c.height - at}px, 0)`; for (const li of career.children) li.classList.toggle('lit', li.offsetTop < at) }
   /* books drop onto the stack, bottom one first; each speeds up as it falls and straightens as it lands */
   if (s.top < vh && s.bottom > -vh * .2) { const p = range(s.top, vh * .45, vh * -.85); books.forEach((b, i) => { const k = range(p, i * .128, i * .128 + .36) ** 2, up = 1 - k; b.style.opacity = Math.min(1, k * 8); b.style.transform = up > .001 ? `translate3d(0, ${-up * (b.offsetTop - shelf.offsetTop + 30)}px, 0) rotate(${up * (i % 2 ? 5 : -5)}deg)` : '' }) }
@@ -162,23 +156,9 @@ addEventListener('resize', () => { if (innerWidth !== seenW || !touch) layout() 
 new ResizeObserver(() => { if (G && L && Math.abs(journey.getBoundingClientRect().bottom + scrollY - L.vh - L.end) > 2) layout() }).observe(journey)
 moves.addEventListener('change', () => location.reload())
 /* the far sections were skipped while loading (style.css). Lay them out one at a time in quiet moments, or all at once for a menu link, which has to know where to land */
-const far = $$('#kestrel-case, #work, #me'), layOut = e => { e.style.contentVisibility = 'visible' }
+const far = $$('#work, #me'), layOut = e => { e.style.contentVisibility = 'visible' }
 $$('a[href^="#"]').forEach(a => a.addEventListener('click', () => far.forEach(layOut)))
 start().finally(async () => { for (const e of far) { do await new Promise(r => setTimeout(r, 200)); while (performance.now() - rest < 250 && scrollY < innerHeight * 3); layOut(e) } })
-
-/* ---------- clips: one at a time, phone first, then the manager's screen. Loaded only when seen ---------- */
-const clips = [phone, desk], pause = $('#clips'), inView = new Set()
-let on = null, want = matchMedia('(prefers-reduced-motion: no-preference)').matches && !navigator.connection?.saveData
-const name = () => { pause.textContent = want ? 'Pause the clips' : 'Play the clips' }
-function playNext(after) {
-  const list = clips.filter(v => inView.has(v)); on?.pause(); on = null
-  if (!want || !list.length) return
-  on = list[(list.indexOf(after) + 1) % list.length]; on.src ||= on.dataset.src; if (on.ended) on.currentTime = 0
-  on.play().catch(e => { if (e.name === 'NotAllowedError') { want = false; name() } })
-}
-const watch = new IntersectionObserver(es => { es.forEach(e => inView[e.isIntersecting ? 'add' : 'delete'](e.target)); if (!on || !inView.has(on)) playNext(on) }, { threshold: .35 })
-clips.forEach(v => { watch.observe(v); v.addEventListener('ended', () => playNext(v)) })
-pause.hidden = false; name(); pause.addEventListener('click', () => { want = !want; name(); if (want) playNext(clips[1]); else on?.pause() })
 
 /* headings and blocks rise once as they arrive */
 const arrive = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); arrive.unobserve(e.target) } }), { rootMargin: '0px 0px -8%' })

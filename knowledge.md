@@ -60,6 +60,6 @@ Never weaken, skip, or edit either gate. Never add the client's name, its locati
 - The world is one canvas; everything else moves by transforms only. Never scale a large picture in CSS: the room as enlarged layers with a moving clip path is one early suspect for the iPhone stutter; it was not the whole cause (see `learnings/2026-12-27-first-scroll-stutter.md`). Draw every shader once at start, unseen, in `start()`, so none is prepared mid-scroll.
 - `overflow: clip`, never `hidden`, around anything sticky.
 - Phones fire `resize` when the address bar hides: `layout()` ignores height-only changes there on purpose.
-- Clips: never the `controls` attribute. One plays at a time, each hands over to the next when it ends. Two at once dropped the scroll to 36 fps.
+- There are no video clips on the page since 3.5.0 (the Kestrel case study was cut, his call). If one returns: never the `controls` attribute, and one plays at a time.
 - Run browser speed checks one at a time, with no video playing elsewhere.
 - Test in Safari's and Firefox's engines (Playwright WebKit and Firefox) before pushing scroll changes. `npm run qa` is Chrome only.
