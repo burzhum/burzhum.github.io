@@ -73,12 +73,15 @@ stages.forEach(li => reading.observe(li)); showStage(0)
 
 /* work, career and skills, from the same data as the live portfolio */
 const el = (tag, text = '', cls = '') => { const e = document.createElement(tag); e.textContent = text.replace(/\s*[—–]\s*/g, ', '); e.className = cls; return e }
-const SHOTS = { Kestrel: 'kestrel-desk', KilatOS: 'site-kilatos', 'hiddengrotto.org': 'site-grotto', 'Village Community Platform': 'site-kampungku', 'Aries Engineering': 'site-aries', 'Zienz Tech': 'site-zienz', 'Kodira Works': 'site-kodira' }
+const SHOTS = { Kestrel: 'kestrel-desk', KilatOS: 'site-kilatos', 'E46 BCOM': 'site-bcom', 'Kancil Kira': 'site-kancil', 'hiddengrotto.org': 'site-grotto', 'Village Community Platform': 'site-kampungku', 'Aries Engineering': 'site-aries', 'Zienz Tech': 'site-zienz', 'Kodira Works': 'site-kodira' }
 const TEASE = {
   Kestrel: 'Every asset, maintenance round and loan in one place, with jobs signed off on a phone.',
   KilatOS: 'Booking, dispatch and field work for a mobile car wash, in three connected apps.',
+  'E46 BCOM': 'A car club’s home as one 3D night drive, with the member platform behind it.',
+  'Kancil Kira': 'Maths practice for Years 1 to 6, where every right answer hops Sang Kancil across a crocodile.',
   'Quran Reading Tracker': 'Progress rings, recitations reviewed online, and a video certificate at the end.',
   'Village Community Platform': 'Announcements, complaints, hall bookings and local jobs in one place.',
+  Kapsyen: 'One product in, ready-to-post captions out for three platforms.',
   'AI Office': 'A live pixel office where each AI agent walks to its own desk.',
   'Aries Engineering': 'An industrial-automation site with a robot arm that follows your cursor.',
   'Zienz Tech': 'A 3D home page, and a page for each of 36 products.',

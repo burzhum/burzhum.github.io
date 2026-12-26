@@ -2,13 +2,13 @@ import { readFileSync } from 'node:fs'
 import { profile } from '../src/data/profile'
 import { projects } from '../src/data/projects'
 
-test('21 apps total, GODM0D3 excluded', () => {
-  expect(projects.publicTrack).toHaveLength(8)
+test('24 apps total, GODM0D3 excluded', () => {
+  expect(projects.publicTrack).toHaveLength(11)
   expect(projects.clientTrack).toHaveLength(3)
   expect(projects.enterpriseTrack).toHaveLength(10)
   const total =
     projects.publicTrack.length + projects.clientTrack.length + projects.enterpriseTrack.length
-  expect(total).toBe(21)
+  expect(total).toBe(24)
   expect(JSON.stringify(projects).toLowerCase()).not.toContain('godm')
 })
 

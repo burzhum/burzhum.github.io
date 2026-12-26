@@ -47,7 +47,7 @@ Never weaken, skip, or edit either gate. Never add the client's name, its locati
 - Cards are for recruiters: lead with the outcome, not the mechanics. Stack chips may keep tech names.
 - No adoption or impact metrics that depend on the client's usage (e.g. "alerts cut from X to Y").
 - Tracks in `src/data/projects.js`: `publicTrack` (personal; `private: true` renders "private · demo on request"), `clientTrack` (named only with client consent), `enterpriseTrack` (always anonymised).
-- **New app:** add it to `src/data/projects.js`, give it a screenshot (`SHOTS` in `src/main.js`) or a drawing (`src/drawings.js`), and a `TEASE` line. Update the app count in `index.html` (3 places) and `tests/data.test.js`. Current total: 21 (8 + 3 + 10).
+- **New app:** add it to `src/data/projects.js`, give it a screenshot (`SHOTS` in `src/main.js`) or a drawing (`src/drawings.js`), and a `TEASE` line. Update the app count in `index.html` (3 places) and `tests/data.test.js`. Current total: 24 (11 + 3 + 10).
 - Career years: "20+" (started 2006). `18+ TB` lines are storage, not years.
 - Outage case study (`#outage-case`) and the desk replay: facts come from the incident reports and the owner's own answers (24 Dec 2026). The reports give only 12:30 PM and midnight, so never add other clock times. Month only, no exact dates, room names or device models. "My call" marks only decisions the owner confirmed as theirs.
 - Do not showcase anything not live (no vaporware).

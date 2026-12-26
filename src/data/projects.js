@@ -15,6 +15,20 @@ export const projects = {
       links: [{ label: 'live demo', href: 'https://kodira-works.com/kilatos/' }],
     },
     {
+      name: 'E46 BCOM',
+      tag: 'LIVE · CAR CLUB PLATFORM',
+      desc: 'My car club needed more than a group chat. Built its home on the web as one night drive you scroll through: the road lifts off, rolls over Malaysia from space, and lands back at the car park. Behind it, members apply, register for drives and carry a card on their phone, while each club officer can do only what their seat allows.',
+      stack: ['three.js', 'Express', 'SQLite', 'Lenis'],
+      links: [{ label: 'bcom.kodira-works.com', href: 'https://bcom.kodira-works.com' }],
+    },
+    {
+      name: 'Kancil Kira',
+      tag: 'LIVE · FREE MATHS GAME',
+      desc: 'Maths drills are a hard sell at home. Built a free game around the Sang Kancil folktale: each right answer hops him onto the next crocodile, eight to cross the river. Covers topics from Years 1 to 6 in Malay and English, with new numbers every round and a report that shows parents the weak spots. No ads, no accounts, and progress stays on the child’s device.',
+      stack: ['JavaScript', 'HTML/CSS', 'no dependencies'],
+      links: [{ label: 'burzhum.github.io/kancil-kira', href: 'https://burzhum.github.io/kancil-kira/' }],
+    },
+    {
       name: 'GrottoMud — “Alternate Reality”',
       tag: 'LIVE · C · 64-BIT PORT',
       desc: 'The online text game I played in 1998, dead for two decades, brought back to life. Fixed ~25 old bugs, modernised the whole codebase for today’s 64-bit servers without losing a single room of the original world, and put it back online for players.',
@@ -50,6 +64,13 @@ export const projects = {
       desc: 'A village community was scattered across a dozen chat groups. Built one platform for announcements, a residents directory, complaints, hall bookings, aid and local jobs, so the whole kampung has one place to look.',
       stack: ['Express', 'PostgreSQL', 'Vite'],
       links: [{ label: 'zienztech.com/kampungku', href: 'https://zienztech.com/kampungku/' }],
+    },
+    {
+      name: 'Kapsyen',
+      tag: 'PRIVATE · AI WRITING TOOL',
+      desc: 'Writing a fresh caption for every product and platform eats the day. Built an AI writer that takes a product or a topic and returns copy-ready posts for Threads and Facebook or a TikTok script, in the language and mood you pick. If one AI model is busy, the next one takes over.',
+      stack: ['React', 'Express', 'SQLite', 'Gemini API'],
+      private: true,
     },
     {
       name: 'AI Office',
