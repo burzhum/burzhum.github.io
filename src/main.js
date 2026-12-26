@@ -95,9 +95,12 @@ async function fetchScreens() {
 }
 
 /* ---------- smaller effects under the world: transforms only ---------- */
-const shots = $('.shots'), desk = $('.desk'), phone = $('.phone'), paper = $('.report'), pulse = $('.pulse'), pulseIn = $('.pulse svg'), dot = $('.pulse i'), career = $('#career'), foot = $('footer'), hills = $$('footer > svg')
+const shots = $('.shots'), desk = $('.desk'), phone = $('.phone'), paper = $('.report'), pulse = $('.pulse'), pulseIn = $('.pulse svg'), dot = $('.pulse i'), career = $('#career'), foot = $('footer'), shelf = $('#skills'), books = [...shelf.children], hills = $$('footer > svg')
+let drawn = false
 function below() {
-  const vh = innerHeight, a = shots.getBoundingClientRect(), c = career.getBoundingClientRect(), f = foot.getBoundingClientRect() // read all, then write
+  if (G && L && scrollY < L.end - L.vh * .8) return // nothing here is near yet, and asking would lay it all out
+  if (!drawn) { drawn = true; drawPulse() }
+  const vh = innerHeight, a = shots.getBoundingClientRect(), c = career.getBoundingClientRect(), f = foot.getBoundingClientRect(), s = shelf.getBoundingClientRect() // read all, then write
   if (a.top < vh * 1.3 && a.bottom > -vh) {
     const k = smooth(range(a.top, vh, vh * .22)), m = smooth(range(a.top, vh * .7, vh * .08)), n = 1 - k
     desk.style.transform = n ? `perspective(1400px) translate3d(0, ${n * 60}px, 0) rotateX(${n * 48}deg) scale(${.82 + k * .18})` : ''
@@ -105,6 +108,8 @@ function below() {
     paper.style.transform = m < 1 ? `translate3d(${(m - 1) * 70}%, ${(1 - m) * 12}%, 0) rotate(${(m - 1) * 9}deg)` : ''
   }
   if (c.top < vh && c.bottom > -vh) { const at = clamp((vh * .62 - c.top) / c.height) * c.height; pulse.style.transform = `translate3d(0, ${at - c.height}px, 0)`; pulseIn.style.transform = `translate3d(0, ${c.height - at}px, 0)`; for (const li of career.children) li.classList.toggle('lit', li.offsetTop < at) }
+  /* books drop onto the stack, bottom one first; each speeds up as it falls and straightens as it lands */
+  if (s.top < vh * 1.2 && s.bottom > -vh) { const done = Math.max(vh * .42, vh - s.height + 8), p = range(s.top, done + vh * .56, done); books.forEach((b, i) => { const k = range(p, i * .13, i * .13 + .35) ** 2, up = 1 - k; b.style.opacity = Math.min(1, k * 5); b.style.transform = up ? `translate3d(0, ${-up * 110}px, 0) rotate(${up * (i % 2 ? 5 : -5)}deg)` : '' }) }
   if (f.top < vh) { const k = clamp((vh - f.top) / Math.min(vh, f.height)); hills.forEach((s, i) => { s.style.transform = `translate3d(0, ${(1 - k) * (18 + i * 26)}%, 0)` }) }
 }
 /* the career line: straight down, with a heartbeat at every job */
@@ -148,7 +153,7 @@ async function start() {
   setTimeout(fetchScreens, 700)
 }
 function layout() {
-  seenW = innerWidth; if (moves.matches) drawPulse()
+  seenW = innerWidth; drawn = false
   if (G) { root.classList.toggle('moving', moves.matches); measure(); G.size(L.vw, L.H, dpr); y = scrollY; kept = -1; if (moves.matches) draw(performance.now() / 1000) }
   queue()
 }
@@ -156,7 +161,10 @@ addEventListener('scroll', () => { rest = performance.now(); queue() }, { passiv
 addEventListener('resize', () => { if (innerWidth !== seenW || !touch) layout() }) // phones resize when their address bar hides; that must not move anything
 new ResizeObserver(() => { if (G && L && Math.abs(journey.getBoundingClientRect().bottom + scrollY - L.vh - L.end) > 2) layout() }).observe(journey)
 moves.addEventListener('change', () => location.reload())
-start()
+/* the far sections were skipped while loading (style.css). Lay them out one at a time in quiet moments, or all at once for a menu link, which has to know where to land */
+const far = $$('#kestrel-case, #work, #me'), layOut = e => { e.style.contentVisibility = 'visible' }
+$$('a[href^="#"]').forEach(a => a.addEventListener('click', () => far.forEach(layOut)))
+start().finally(async () => { for (const e of far) { do await new Promise(r => setTimeout(r, 200)); while (performance.now() - rest < 250 && scrollY < innerHeight * 3); layOut(e) } })
 
 /* ---------- clips: one at a time, phone first, then the manager's screen. Loaded only when seen ---------- */
 const clips = [phone, desk], pause = $('#clips'), inView = new Set()

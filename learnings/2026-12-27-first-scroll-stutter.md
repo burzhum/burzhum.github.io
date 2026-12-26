@@ -9,3 +9,5 @@ Two faults, both invisible to the tests that said 60 fps.
 - Emulated phones have no address bar, so `svh` equals `lvh`. To test that case, serve a copy of the build with `svh` scaled to 89% of the window.
 - `createImageBitmap(img, crop)` on an image element decoded the whole picture for every strip. Make one bitmap first, then crop that.
 - Open: a single stall near 190 ms in about one scroll in four with the processor slowed 4x, also in 3.1.0. Not caught in six profiled runs.
+
+Later the same day, a third cause: the first layout of the whole long page came in one block, 300 to 540 ms with the processor slowed 4x. Far sections now use `content-visibility: auto` while loading and are laid out one at a time in quiet moments. Left on for good, it made the Work link land 366 px off on phones. One clean run proves little here: it took ten repeated loads to see the spread.

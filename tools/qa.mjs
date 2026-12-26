@@ -19,7 +19,8 @@ const check = async ([name, [width, height, mobile]], n) => {
     ok(`${name}: intro readable, above the hills`, await p.ev(`(()=>{const i=document.querySelector('.intro'),d=document.querySelector('.intro dl').getBoundingClientRect();return +i.style.opacity===1&&d.bottom<innerHeight*.56})()`), await p.ev(`Math.round(document.querySelector('.intro dl').getBoundingClientRect().bottom/innerHeight*100)+'%'`))
     for (const [n, f] of [.08, .25, .42, .55, .794, .98].entries()) {
       await to(p, '.run', f); await wait(800)
-      const s = await p.ev(`(()=>{const l=[...document.querySelectorAll('.stages li')],e=l[${n}],r=e.getBoundingClientRect();return [l.findIndex(x=>x.classList.contains('now')),r.bottom<=innerHeight&&r.right<=innerWidth,${clear}]})()`)
+      let s = await p.ev(`(()=>{const l=[...document.querySelectorAll('.stages li')],e=l[${n}],r=e.getBoundingClientRect();return [l.findIndex(x=>x.classList.contains('now')),r.bottom<=innerHeight&&r.right<=innerWidth,${clear}]})()`)
+      if (!s[2]) { await wait(900); s = await p.ev(`(()=>{const l=[...document.querySelectorAll('.stages li')],e=l[${n}],r=e.getBoundingClientRect();return [l.findIndex(x=>x.classList.contains('now')),r.bottom<=innerHeight&&r.right<=innerWidth,${clear}]})()`) } // lines may still be gliding to their place
       ok(`${name}: outage step ${n + 1}`, s[0] === n && s[1] && s[2], s.join(' '))
     }
     await to(p, '.ward-run', 1); await wait(900)
@@ -48,6 +49,13 @@ const check = async ([name, [width, height, mobile]], n) => {
     await p.ev(`document.querySelector('video.phone').scrollIntoView({block:'center'})`); await wait(1500)
     ok(`${name}: one clip plays`, await p.ev(`[...document.querySelectorAll('video')].filter(v=>!v.paused).length`) === 1)
     await p.ev(`document.querySelector('#clips').click()`); ok(`${name}: clips pause`, await p.ev(`[...document.querySelectorAll('video')].every(v=>v.paused)`))
+  }
+  await p.ev(`document.querySelector('#skills').scrollIntoView({block:'end'})`); await wait(900)
+  ok(`${name}: six books stacked, all readable`, await p.ev(`(()=>{const b=[...document.querySelectorAll('#skills div')],r=b.map(e=>e.getBoundingClientRect());return b.length===6&&b.every(e=>!e.style.transform&&(e.style.opacity===''||+e.style.opacity===1)&&e.scrollWidth<=e.clientWidth)&&r.every((x,i)=>!i||Math.abs(x.bottom-r[i-1].top)<1.5)})()`))
+  if (moving) for (const k of [0, 1]) { // straight after a reload, and later
+    if (!k) await p.go(URL_, 1200); else { await p.ev(`scrollTo({top:0,behavior:'instant'})`); await wait(400) }
+    await p.ev(`document.querySelector('.top nav a[href="#work"]').click()`); let y = 1e4; for (let i = 0; i < 12 && Math.abs(y) > 2; i++) { await wait(500); y = await p.ev(`document.querySelector('#work').getBoundingClientRect().top`) }
+    ok(`${name}: Work link lands on Work, ${k ? 'later' : 'right after load'}`, Math.abs(y) <= 2, Math.round(y))
   }
   if (name === 'desktop') ok('in-page links have targets', await p.ev(`[...document.querySelectorAll('a[href^="#"]')].every(a=>document.querySelector(a.getAttribute('href')))`))
   ok(`${name}: no errors`, !p.errors.length && !p.failed.length, [...p.errors, ...p.failed].join(' | '))

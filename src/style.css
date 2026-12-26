@@ -149,6 +149,8 @@ a { color: inherit; text-underline-offset: .2em; }
 .card details p, .card details dl div { margin-bottom: 12px; max-width: 38em; }
 .card dt { font-weight: 650; }
 @keyframes arrive-card { from { opacity: 0; transform: translate3d(48px, 0, 0); } }
+/* sections far below the window are not laid out until the visitor comes near: measuring the whole page at once blocked the first scroll */
+#kestrel-case, #work, #me { content-visibility: auto; contain-intrinsic-size: auto 100vw auto 1300px; }
 #work { overflow-x: clip; } /* cards slide in from the right; the page must not widen */
 #work section { margin-top: clamp(48px, 6vw, 88px); }
 summary { cursor: pointer; }
@@ -188,9 +190,19 @@ summary::-webkit-details-marker { display: none; }
 #career ul li::before { content: '•'; display: inline-block; width: 1.1em; text-indent: 0; }
 #me > h3 { margin: clamp(56px, 6vw, 88px) 0 20px; }
 .how { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px; }
-:is(.how, #skills) dt { font-weight: 650; }
-:is(.how, #skills) dd { color: var(--soft); font-size: 16px; line-height: 1.5; margin-top: 4px; }
-#skills { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px clamp(24px, 4vw, 64px); }
+.how dt { font-weight: 650; }
+.how dd { color: var(--soft); font-size: 16px; line-height: 1.5; margin-top: 4px; }
+/* skills: a stack of books, spines out. Infrastructure is the bottom book; each one rests on those before it */
+#skills { display: flex; flex-direction: column-reverse; max-width: 1080px; }
+#skills div { display: grid; grid-template-columns: minmax(0, 260px) minmax(0, 1fr); gap: 2px 28px; align-items: center; min-height: 68px; padding: 12px 34px; border-radius: 5px; background: linear-gradient(90deg, #0000 14px, #ffffff38 14px 17px, #0000 17px 21px, #ffffff38 21px 23px, #0000 23px), linear-gradient(#ffffff24, #fff0 22%, #0000 70%, #0004) var(--spine); color: var(--on-spine, #fffaf2); box-shadow: 0 9px 12px -8px #1d1928b0; margin-inline: var(--in, 0) var(--out, 0); }
+#skills div:nth-child(1) { --spine: #1d2b46; --out: 1%; }
+#skills div:nth-child(2) { --spine: #9c3a22; --in: 3%; --out: 3%; }
+#skills div:nth-child(3) { --spine: #dcc9a8; --on-spine: #221b15; --in: 1%; --out: 8%; }
+#skills div:nth-child(4) { --spine: #1f4238; --in: 5%; --out: 5%; }
+#skills div:nth-child(5) { --spine: #d9a14c; --on-spine: #221b15; --in: 2%; --out: 10%; }
+#skills div:nth-child(6) { --spine: #4a2130; --in: 6%; --out: 7%; }
+#skills dt { font-size: 20px; font-weight: 650; line-height: 1.25; }
+#skills dd { font-size: 16px; line-height: 1.45; }
 
 footer { margin-top: clamp(100px, 12vw, 180px); padding-bottom: 56px; }
 footer { position: relative; background: linear-gradient(#f3ebdf clamp(150px, 24vw, 420px), var(--paper) 0) !important; overflow: clip; }
@@ -203,7 +215,7 @@ footer .fine { margin-top: 64px; }
 @media (max-width: 900px) {
   .top nav a:not(.btn, [href='#work']) { display: none; }
   .three, .after-it, .who { grid-template-columns: minmax(0, 1fr); }
-  .how, #skills { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .how { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .row summary, .open { grid-template-columns: minmax(0, 1fr) 20px; }
   .row summary span { grid-row: 2; }
   .open > * { grid-column: 1 / -1; }
@@ -228,7 +240,8 @@ footer .fine { margin-top: 64px; }
   .phone { position: static; width: 100%; grid-area: 2 / 1; }
   .report { grid-area: 2 / 2; }
   #career > li { grid-template-columns: minmax(0, 1fr); }
-  .how, #skills { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .how { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  #skills div { grid-template-columns: minmax(0, 1fr); padding: 10px 14px 11px 34px; } #skills dt { font-size: 18px; } #skills dd { font-size: 15px; line-height: 1.4; }
 }
 @media (max-height: 620px) and (max-width: 600px) {
   .moving .stages li { top: 55svh; } .ward-run h2 { font-size: 29px; }
