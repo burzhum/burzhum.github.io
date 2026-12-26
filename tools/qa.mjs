@@ -10,7 +10,7 @@ const check = async ([name, [width, height, mobile]], n) => {
   const p = await open({ port: 9431 + n, width, height, dpr: mobile ? 2 : 1, mobile: !!mobile, args }); await p.go(URL_, 600)
   if (name === 'desktop' || name === 'phone') { await wait(2500); const kb = await p.ev(`Math.round([...performance.getEntriesByType('resource'),...performance.getEntriesByType('navigation')].reduce((a,e)=>a+e.encodedBodySize,0)/1024)`); ok(`${name}: weight before the first scroll`, kb < 700, `${kb} KB`) }
   ok(`${name}: no sideways scroll`, await p.ev('document.documentElement.scrollWidth <= innerWidth'))
-  ok(`${name}: font loaded`, await p.ev(`document.fonts.check('700 40px Bricolage')`))
+  ok(`${name}: font loaded`, await p.ev(`Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,5000))]).then(()=>document.fonts.check('700 40px Bricolage')&&[...document.fonts].some(f=>f.status==='loaded'))`))
   const moving = await p.ev(`document.documentElement.classList.contains('moving')`); ok(`${name}: pinned stages ${height < 480 ? 'off' : 'on'}`, moving === height >= 480)
   if (moving) {
     await to(p, '#top', .98); await wait(200)
