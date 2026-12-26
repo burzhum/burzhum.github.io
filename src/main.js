@@ -18,7 +18,7 @@ function level(n, u) {
 }
 const riders = LANES.map(([name]) => { const li = document.createElement('li'), b = document.createElement('b'), i = document.createElement('span'); b.textContent = name; li.append(b, i); $('.riders').append(li); return { li, i } })
 
-const top = $('#top'), run = $('.run'), ward = $('.ward-run'), tour = $('.tour'), tourHead = $('.tour-head div'), wardWords = $('.ward-run .words'), journey = $('#journey'), h1 = $('h1'), intro = $('.intro'), roomBox = $('.room'), canvas = $('#world')
+const top = $('#top'), run = $('.run'), ward = $('.ward-run'), tour = $('.tour'), tourHead = $('.tour-head div'), wardWords = $('.ward-run .words'), morning = $('.morning'), birds = $('.birds'), journey = $('#journey'), h1 = $('h1'), intro = $('.intro'), roomBox = $('.room'), canvas = $('#world')
 const stages = $$('.stages li'), floors = $$('.floors li'), stops = $$('.stops li')
 /* show one item of a list; touches the page only when the step changes */
 const pick = (list, n) => { if (list.n !== n) { list.n = n; list.forEach((li, i) => { li.classList.toggle('now', i === n); li.inert = list === stops && i !== n }) } }
@@ -72,6 +72,11 @@ function draw(time) {
   s.lit = range(w, .04, .9) * 10.2 + (y > L.ward[1] ? 1 : 0)
   G.draw(s)
   /* words that follow the picture */
+  if (out > 0 || birds.up) {
+    morning.style.opacity = range(out, .42, .6); const fly = range(out, .3, 1); birds.up = out > 0 && fly > 0; birds.classList.toggle('up', birds.up); birds.style.opacity = range(fly, 0, .15)
+    /* they start where the road was, low and close together, then climb and spread */
+    ;[...birds.children].forEach((b, n) => { const e = 1 - (1 - fly) ** 1.6, m = n - 2; b.style.transform = `translate3d(${vw * mix(slim ? .42 : .5, slim ? .5 : .74, e) + m * vw * mix(.012, slim ? .085 : .05, e)}px, ${vh * mix(.72, slim ? .37 : .2, e) + Math.abs(m) * vh * mix(.004, .035, e) + Math.sin(time * 1.7 + n) * 5}px, 0) rotate(${m * 3 - 6}deg) scale(${mix(1.25, 1 - Math.abs(m) * .12, e)})` })
+  }
   const on = y > L.run[0] - 2 && y < L.run[1] + 2; $('.riders').style.opacity = on ? 1 : 0
   if (on) {
     const at = Math.min(5, Math.floor(u)), x = Math.min(s.head, ROAD)
@@ -82,7 +87,7 @@ function draw(time) {
   }
   const leave = range(y, L.ward[1], L.tour[0]); wardWords.style.opacity = 1 - range(leave, ...slim ? [.02, .12] : [.16, .3]) // the building passes behind these words, so they hand over before it does
   tourHead.style.opacity = range(leave, ...slim ? [.02, .1] : [.16, .28]) - range(y, L.tour[0] - vh * .5, L.tour[0] - vh * .42)
-  upTo(floors, Math.floor(s.lit)); pick(stops, y > L.tour[0] - vh * .47 && out < .25 ? Math.round(t * (stops.length - 1)) : -1)
+  upTo(floors, Math.floor(s.lit)); pick(stops, y > L.tour[0] - vh * .47 && out < .3 ? Math.round(t * (stops.length - 1)) : -1)
   return p > .5 // the world is alive once you are in it; the still room sleeps
 }
 

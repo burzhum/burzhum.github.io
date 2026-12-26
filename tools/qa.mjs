@@ -49,6 +49,10 @@ const check = async ([name, [width, height, mobile]], n) => {
 
   }
   if (moving) {
+    await p.ev(`(()=>{const j=document.querySelector('#journey').getBoundingClientRect();scrollTo(0,j.bottom+scrollY-innerHeight*1.35)})()`); await wait(1000)
+    ok(`${name}: morning has its words and five birds`, await p.ev(`(()=>{const m=document.querySelector('.morning'),r=m.getBoundingClientRect(),g=document.createRange();g.selectNodeContents(m);const t=g.getBoundingClientRect(),b=[...document.querySelectorAll('.birds i')].map(e=>e.getBoundingClientRect());return +m.style.opacity===1&&t.top>=0&&t.right<=innerWidth&&b.length===5&&b.every(x=>x.left>=0&&x.right<=innerWidth&&x.top>=0&&(x.top>t.bottom||x.left>t.right))})()`))
+    await p.ev(`scrollTo(0,document.querySelector('#journey').getBoundingClientRect().bottom+scrollY-innerHeight*.5)`); await wait(700)
+    ok(`${name}: morning leaves with the sky`, await p.ev(`(()=>{const g=document.createRange();g.selectNodeContents(document.querySelector('.morning'));const w=document.querySelector('#work h2').getBoundingClientRect().top;return g.getBoundingClientRect().bottom<=innerHeight*.12&&[...document.querySelectorAll('.birds i')].every(e=>e.getBoundingClientRect().bottom<w)})()`))
     const seen = []; for (let i = 0; i < 6; i++) { await to(p, '.shelf', (i * .128 + .36) * 1.3 / .95 - .45 / .95 + .02); await wait(350); seen.push(await p.ev(`(()=>{const b=document.querySelectorAll('#skills div')[${i}],r=b.getBoundingClientRect();return !b.style.transform&&r.top>=0&&r.bottom<=innerHeight})()`)) }
     ok(`${name}: every book is on screen as it lands`, seen.every(Boolean), seen.join())
     await to(p, '.shelf', 1); await wait(700)
@@ -60,6 +64,8 @@ const check = async ([name, [width, height, mobile]], n) => {
     await p.ev(`document.querySelector('.top nav a[href="#work"]').click()`); let y = 1e4; for (let i = 0; i < 12 && Math.abs(y) > 2; i++) { await wait(500); y = await p.ev(`document.querySelector('#work').getBoundingClientRect().top`) }
     ok(`${name}: Work link lands on Work, ${k ? 'later' : 'right after load'}`, Math.abs(y) <= 2, Math.round(y))
   }
+  await p.ev(`document.querySelector('footer h2').scrollIntoView({block:'start'})`); await wait(1700)
+  ok(`${name}: footer buttons have room`, await p.ev(`(()=>{const h=document.querySelector('footer h2').getBoundingClientRect(),r=[...document.querySelectorAll('.acts a')].map(e=>e.getBoundingClientRect());return r.length===4&&r.every(x=>x.height>=44&&x.top-h.bottom>=20&&x.right<=innerWidth)&&r.every((x,i)=>r.every((y,j)=>i===j||x.right+10<=y.left||y.right+10<=x.left||x.bottom+10<=y.top||y.bottom+10<=x.top))})()`))
   if (name === 'desktop') ok('in-page links have targets', await p.ev(`[...document.querySelectorAll('a[href^="#"]')].every(a=>document.querySelector(a.getAttribute('href')))`))
   ok(`${name}: no errors`, !p.errors.length && !p.failed.length, [...p.errors, ...p.failed].join(' | '))
   await p.close()

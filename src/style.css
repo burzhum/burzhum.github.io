@@ -114,6 +114,19 @@ a { color: inherit; text-underline-offset: .2em; }
 .moving .stops li::before { content: ''; position: absolute; z-index: -1; inset: -60px 30% -80px calc(0px - var(--side)); background: radial-gradient(closest-side, #13101af2 35%, #13101a00); }
 .moving .stops h3 { font-size: clamp(32px, 4.6vw, 72px); font-weight: 700; letter-spacing: -.03em; line-height: 1; }
 .moving .stops a { display: inline-block; padding: 8px 0; }
+/* morning: the words come up with the sun, and the five lines of the outage leave as five birds */
+.morning { padding: 40px var(--side); background: #1d1928; color: #f6eadb; font-size: clamp(38px, 5vw, 80px); font-weight: 700; letter-spacing: -.035em; line-height: 1; text-wrap: balance; }
+/* 250svh = the 150svh of .dawn-break plus one window, so the words hold from the last app until the sky itself leaves */
+.moving #journey > .daybreak { position: absolute; inset: auto 0 0; height: 250svh; pointer-events: none; }
+.moving .daybreak > div { position: sticky; top: 0; height: 100svh; }
+.moving .morning { position: absolute; top: 13svh; padding-block: 0; background: none; color: #1d1928; max-width: calc(9.5em + 2 * var(--side)); opacity: 0; }
+.birds { display: none; }
+.moving .birds { display: block; position: absolute; inset: 0; opacity: 0; }
+.birds i { position: absolute; left: 0; top: 0; width: clamp(26px, 3.4vw, 54px); }
+.birds svg { fill: none; stroke: #1d1928; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; overflow: visible; animation: flap .55s ease-in-out infinite alternate; animation-play-state: paused; }
+.birds.up svg { animation-play-state: running; }
+.birds i:nth-child(2n) svg { animation-duration: .63s; } .birds i:nth-child(3n) svg { animation-duration: .49s; }
+@keyframes flap { from { transform: scaleY(1.15); } to { transform: scaleY(-.45); } }
 .dawn-break { height: 0; }
 .moving .dawn-break { height: 150svh; display: flex; align-items: end; }
 .dawn-break svg { width: 100%; height: clamp(60px, 13vw, 200px); margin-bottom: -1px; }
@@ -202,6 +215,9 @@ footer > svg { position: absolute; top: 0; width: 100%; height: clamp(150px, 24v
 footer .wrap { position: relative; }
 footer .wrap { padding-top: calc(clamp(150px, 24vw, 420px) + 40px); }
 footer .fine { margin-top: 64px; }
+.acts { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 36px; }
+.quiet { background: none; color: var(--ink); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ink) 45%, transparent); }
+.quiet:hover { box-shadow: inset 0 0 0 1.5px var(--ink); }
 
 @media (max-width: 900px) {
   .top nav a:not(.btn, [href='#work']) { display: none; }
@@ -228,6 +244,7 @@ footer .fine { margin-top: 64px; }
   .riders li { gap: 7px; font-size: 15px; } .riders span { font-size: 14px; }
   #career > li { grid-template-columns: minmax(0, 1fr); }
   .how { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .acts .btn { flex: 1 1 100%; text-align: center; padding-block: 13px; } .acts .btn:nth-child(n + 3) { flex: 1 1 40%; }
   #skills div { grid-template-columns: minmax(0, 1fr); padding: 10px 14px 11px 34px; } #skills dt { font-size: 18px; } #skills dd { font-size: 15px; line-height: 1.4; }
 }
 @media (max-height: 620px) and (max-width: 600px) {
