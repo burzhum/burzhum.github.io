@@ -28,8 +28,8 @@ test('the page states the real number of apps', () => {
 
 test('every app is on the built page with a picture or a drawing', () => {
   const page = fill(readFileSync('index.html', 'utf8'))
-  expect(page).not.toMatch(/<!--(work|career|skills)-->|undefined|—/)
-  expect(page.match(/class="(card|row)"/g)).toHaveLength(Object.values(projects).flat().length)
+  expect(page).not.toMatch(/<!--(work|career|skills|stops|floors)-->|undefined|—/)
+  expect(page.match(/class="row"/g)).toHaveLength(Object.values(projects).flat().length)
   for (const [, src] of page.matchAll(/ (?:src|poster|data-src)="(\/(?:media|room)[^"]+)"/g)) expect(existsSync(`public${src}`), src).toBe(true)
   for (const [, name] of page.matchAll(/data-app="([^"]+)"/g)) expect(drawings[name], name).toBeTruthy()
 })
