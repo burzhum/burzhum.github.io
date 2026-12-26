@@ -202,3 +202,4 @@ hold.addEventListener('click', () => { playing = !playing; label(); tick() })
 stage.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { over = true; tick() } }); stage.addEventListener('pointerleave', () => { over = false; tick() })
 names.append(hold); deck.append(names, stage); work.append(deck); label(); show(0)
 new IntersectionObserver(([e]) => { near = e.isIntersecting; tick() }, { threshold: .3 }).observe(deck)
+const early = new IntersectionObserver(([e]) => { if (e.isIntersecting) { early.disconnect(); import('./drawings.js') } }, { rootMargin: '150% 0px' }); early.observe(deck) // so the first drawing is there when its turn comes

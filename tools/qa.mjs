@@ -36,7 +36,8 @@ const check = async ([name, [width, height, mobile]], n) => {
     }
   }
   if (name === 'desktop' || name === 'phone') {
-    const n = await p.ev(`(async()=>{const b=[...document.querySelectorAll('.names li button')],bad=[];let svg=0,img=0;for(const x of b){x.click();await new Promise(r=>setTimeout(r,140));const c=document.querySelector('.card');if(c.querySelector('h4').textContent!==x.textContent)bad.push(x.textContent);c.querySelector('details').open=true;svg+=!!c.querySelector('svg');img+=!!c.querySelector('img');if(document.documentElement.scrollWidth>innerWidth)bad.push('wide '+x.textContent)}return [b.length,svg,img,bad.join()]})()`)
+    await p.ev(`document.querySelector('.deck').scrollIntoView()`); await wait(1500)
+    const n = await p.ev(`(async()=>{const b=[...document.querySelectorAll('.names li button')],bad=[];let svg=0,img=0;for(const x of b){x.click();await new Promise(r=>setTimeout(r,20));if(document.documentElement.scrollWidth>innerWidth)bad.push('widens '+x.textContent);await new Promise(r=>setTimeout(r,120));const c=document.querySelector('.card');if(c.querySelector('h4').textContent!==x.textContent)bad.push(x.textContent);c.querySelector('details').open=true;svg+=!!c.querySelector('svg');img+=!!c.querySelector('img');if(document.documentElement.scrollWidth>innerWidth)bad.push('wide '+x.textContent)}return [b.length,svg,img,bad.join()]})()`)
     ok(`${name}: every app takes the stage`, n[0] === 24 && n[1] === 15 && n[2] === 9 && !n[3], n.join(' '))
     const tall = await p.ev(`(async()=>{const s=document.querySelector('.stage'),h=[];for(const x of document.querySelectorAll('.names li button')){x.click();await new Promise(r=>setTimeout(r,60));h.push(s.offsetHeight)}return [Math.min(...h),Math.max(...h),document.querySelector('#work').offsetHeight/innerHeight]})()`)
     ok(`${name}: stage keeps its height, work stays short`, tall[0] === tall[1] && tall[2] < 2.3, tall.join(' '))
