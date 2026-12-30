@@ -1,118 +1,134 @@
 <!doctype html>
 <html lang="en">
-<head>
 <meta charset="utf-8">
-<meta name="author" content="Asrul H.">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Asrul Hasni: I keep systems up. Then I build.</title>
-<meta name="description" content="Service delivery manager and builder with 20+ years in enterprise IT. See how a hospital network came back in 11.5 hours, and the software I ship. 24 apps in production.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Asrul Hasni, infrastructure leader</title>
+<meta name="description" content="Infrastructure leader with 20 years in IT. I run the network, data centre, storage and security of a 1,200-bed government hospital. Scroll in and fix it with me.">
 <link rel="canonical" href="https://burzhum.github.io/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://burzhum.github.io/">
-<meta property="og:title" content="Asrul Hasni: I keep systems up. Then I build.">
-<meta property="og:description" content="Service delivery manager and builder with 20+ years in enterprise IT. See how a hospital network came back in 11.5 hours, and the software I ship. 24 apps in production.">
+<meta property="og:title" content="Asrul Hasni, infrastructure leader">
+<meta property="og:description" content="Infrastructure leader with 20 years in IT. I run the network, data centre, storage and security of a 1,200-bed government hospital. Scroll in and fix it with me.">
 <meta property="og:image" content="https://burzhum.github.io/og.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#f3ebdf">
+<meta name="theme-color" content="#010302">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<script>{const c = document.documentElement.classList; c.add('wait'); setTimeout(() => c.remove('wait'), 6000)}</script>
 <link rel="stylesheet" href="/src/style.css">
-<script>if (matchMedia('(prefers-reduced-motion: no-preference) and (min-height: 480px)').matches && window.WebGL2RenderingContext) document.documentElement.classList.add('moving')</script>
-</head>
 <body>
-<header class="top">
-  <a class="brand" href="#top">Asrul Hasni</a>
-  <nav aria-label="Main"><a href="#outage-case">The outage</a><a href="#work">Work</a><a href="#me">Career</a><a class="btn" href="mailto:asrul.hasni@gmail.com?subject=CV%20request%20from%20%5Byour%20company%5D&amp;body=Hi%20Asrul%2C%20I%20saw%20your%20site.%20Please%20send%20your%20full%20CV.">Request CV</a></nav>
+<header>
+  <a href="#top" data-jump="0">Asrul Hasni</a>
+  <nav aria-label="Sections"><a href="#top" data-jump="0">Start</a><a href="#network" data-jump="1">Network</a><a href="#security" data-jump="1" data-act="2">Security</a><a href="#storage" data-jump="2" data-act="2">Storage</a><a href="#centre" data-jump="3.3" data-act="2">Data Centre</a><a href="#contact" data-jump="6" data-act="2">Contact</a></nav>
 </header>
-
 <main>
-<div id="journey">
-<div class="sky"><canvas id="world" aria-hidden="true"></canvas></div>
-<section id="top" aria-label="Introduction">
-  <div class="pin">
-    <h1>I keep systems up. Then I build.</h1>
-    <div class="room">
-      <img src="/room/day-small.webp" srcset="/room/day-small.webp 1440w, /room/day-mid.webp 1944w, /room/day.webp 2592w" sizes="(max-width: 760px) 640px, 100vw" alt="My desk by a tall window, a laptop open on it" width="2592" height="1584" fetchpriority="high">
+  <section id="top">
+    <h1>Asrul Hasni</h1>
+    <div class="intro">
+      <p class="role">Infrastructure leader</p>
+      <ul class="pillars"><li>Data Centre</li><li>Network</li><li>Storage</li><li>Security</li></ul>
+      <p class="own">I run all four.</p>
     </div>
-    <div class="dawn">
-      <svg viewBox="0 0 924 612" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="sky" x1=".1" y1=".6" x2=".7" y2="0"><stop stop-color="#efab7c"/><stop offset=".55" stop-color="#f3cfa3"/><stop offset="1" stop-color="#f4e1c0"/></linearGradient></defs><path fill="url(#sky)" d="M0 0h924v612H0z"/><g><path fill="#bf4a2c" d="M0 314C40 345 80 354 118 354 170 354 200 337 250 337 310 337 360 365 408 365 480 365 540 288 636 288 680 288 710 298 750 298 810 298 860 260 924 257V612H0z"/><path fill="#6f2f2d" d="M0 457C90 457 130 361 240 361 300 361 340 382 395 382 430 382 460 375 495 375 590 375 640 461 718 461 780 461 840 405 924 404V612H0z"/><path fill="#1d1928" d="M0 474C40 460 70 445 108 445 190 445 250 550 342 550 430 550 480 484 570 479 660 476 710 454 772 454 840 454 880 500 924 520V640H0z"/></g></svg>
+    <a class="go" href="#network">Scroll to go in</a>
+  </section>
+  <section id="network">
+    <h2>Network</h2>
+    <p class="lead">I run the network for a 1,200-bed government hospital.</p>
+    <p class="more">When ports lock, the tool I built clears the switch with one button.</p>
+    <div id="case">
+      <h3>The problem</h3>
+      <p>Port security locks a port when it sees a device it does not know. Whoever sits there is offline until someone signs in to the switch and clears it by hand.</p>
+      <h3>What I did</h3>
+      <p>I designed a web tool: pick the switch, press one button, and it runs the whole sequence. I set the requirements, architecture, deployment and testing. AI agents wrote most of the code.</p>
+      <h3>The result</h3>
+      <p>One button replaces the manual sign-in, and every clear is logged.</p>
     </div>
-  </div>
-  <div class="intro">
-    <p>I run service delivery for a 1,200-bed government hospital. I also design and ship my own software, directing AI agents to write the code.</p>
-    <dl><div><dt>contract managed</dt><dd>RM32M</dd></div><div><dt>years in the trade</dt><dd>20+</dd></div><div><dt>apps in production</dt><dd>24</dd></div></dl>
-  </div>
-</section>
-
-<article id="outage-case">
-  <header class="wrap">
-    <h2>The day a hospital lost its network</h2>
-    <p class="lead">December 2025. A loop in the wiring took down every system at once. Getting it all back took 11.5 hours.</p>
-  </header>
-  <div class="run"><div class="pin">
-    <ul class="riders" aria-hidden="true"></ul>
-    <ol class="stages">
-        <li><h3>Three days before</h3><p>The network is already getting worse. Nothing has fully failed yet.</p></li>
-        <li><h3>12:30 PM. Everything stops</h3><p>Patient records, imaging, critical care, internet and wireless go down together. The hospital switches to its manual continuity plan to keep patients moving.</p></li>
-        <li><h3>Shrink it before finding it</h3><b class="call">My call</b><p>I cut emergency and pathology off from the core, and imaging and critical care were isolated too. A loop floods a network with its own traffic, so containing it comes before locating it.</p></li>
-        <li><h3>Remove the loop, restart the core</h3><b class="call">My call</b><p>We traced the loop to old switches with no loop protection and took them out. Protection went back on, I had the core restarted, and patient records came back first.</p></li>
-        <li><h3>Hold two systems back</h3><b class="call">My call</b><p>Each time imaging and critical care were reconnected, the network turned unstable again. I kept them off until we found the second fault: the routes to imaging did not agree.</p></li>
-        <li><h3>Midnight. Full service</h3><b class="call">My call</b><p>Links went back one at a time, each checked before the next. Every service was tested, then the continuity plan was stood down.</p></li>
-      </ol>
-  </div></div>
-  <p class="credit">The full network team, on-site support and the hospital's own IT department did this together. The steps marked "My call" are the ones I decided.</p>
-</article>
-
-<section class="ward-run" aria-label="Systems for the hospital"><div class="pin">
-  <div class="words"><h2>Then I kept building for it</h2><p class="note">Ten systems I designed and shipped for hospital IT.</p><ol class="floors"><!--floors--></ol></div>
-</div></section>
-
-<header class="tour-head"><div><h2>Nine you can open right now</h2><p class="note">My own apps and the sites I built for clients, all live on the web. Keep scrolling to drive past them.</p></div></header>
-<section class="tour" aria-label="Apps on the open web"><div class="pin">
-  <ol class="stops"><!--stops--></ol>
-</div></section>
-<div class="daybreak"><div>
-<p class="morning">Good systems make for quiet mornings.</p>
-<div class="birds" aria-hidden="true"><i><svg viewBox="0 0 48 20"><path d="M2 5C10 1 19 5 24 14 29 5 38 1 46 5"/></svg></i><i><svg viewBox="0 0 48 20"><path d="M2 5C10 1 19 5 24 14 29 5 38 1 46 5"/></svg></i><i><svg viewBox="0 0 48 20"><path d="M2 5C10 1 19 5 24 14 29 5 38 1 46 5"/></svg></i><i><svg viewBox="0 0 48 20"><path d="M2 5C10 1 19 5 24 14 29 5 38 1 46 5"/></svg></i><i><svg viewBox="0 0 48 20"><path d="M2 5C10 1 19 5 24 14 29 5 38 1 46 5"/></svg></i></div>
-</div></div>
-<div class="dawn-break" aria-hidden="true"><svg viewBox="0 0 924 120" preserveAspectRatio="none"><path fill="#f3ebdf" d="M0 74C90 30 170 34 260 62S430 104 540 70 740 18 924 58V121H0z"/></svg></div>
-</div>
-
-
-<section id="work" class="wrap">
-  <h2 class="rise">All the work</h2>
-  <!--work-->
-</section>
-
-<section id="me" class="wrap">
-  <h2 class="rise">Twenty years of keeping things running</h2>
-  <div class="who">
-    <div><img src="/media/asrul.webp" alt="Asrul Hasni" width="640" height="640" loading="lazy"><p>Architecture, operations, deployment and verification are mine. AI agents write the code under instruction.</p></div>
-    <div class="life"><div class="pulse" aria-hidden="true"><svg width="40"></svg><i></i></div><ol id="career"><!--career--></ol></div>
-  </div>
-  <h3>How I build</h3>
-  <dl class="how rise">
-        <div><dt>Architect</dt><dd>I define the system: data model, boundaries, how it can fail, where it will run.</dd></div>
-        <div><dt>Direct</dt><dd>AI agents write the code under instruction. I question every decision that matters.</dd></div>
-        <div><dt>Verify</dt><dd>Nothing ships on faith. Every page is opened, every role is tested, and the evidence goes in the report.</dd></div>
-        <div><dt>Operate</dt><dd>I run what I ship: monitoring, backups, alerts and incident response.</dd></div>
-      </dl>
-  <div class="shelf"><div>
-    <h3>Skills</h3>
-    <dl id="skills"><!--skills--></dl>
-  </div></div>
-</section>
+  </section>
+  <section id="security" class="late">
+    <h2>Security</h2>
+    <p class="lead">I run security for the same hospital.</p>
+    <p class="more">The monitoring I built sends alerts to my phone. I trace the path, stop the source and check that nothing got in.</p>
+  </section>
+  <section id="storage" class="late">
+    <h2>Storage</h2>
+    <p class="lead">I run storage for the same hospital.</p>
+    <p class="more"><span>I backed up the shared drive, cleared out what did not belong and set one rule: work files only.</span><button id="after" type="button" hidden>Scroll to see why it mattered</button></p>
+  </section>
+  <section id="contained" class="late">
+    <h2>Contained</h2>
+    <p class="lead">Seven weeks later ransomware hit a PC. My rule blocked it at the server.</p>
+    <p class="more">Endpoint protection stopped the malware. My team isolated the PC. The server stayed safe.</p>
+  </section>
+  <section id="centre" class="late">
+    <h2>Data Centre</h2>
+    <p class="lead">I run the data centre for the same hospital.</p>
+    <p class="more">The outage took 11.5 hours and four calls, all mine. Since then I built monitoring for the whole estate, and it alerts me on WhatsApp.<button class="on" id="toyears" type="button">Scroll on for the 20 years behind it</button></p>
+  </section>
+  <section id="calls" aria-label="The outage, December 2025"><div>
+    <ol>
+      <li><small>December 2025, 12:30 PM</small><h3>Everything stops</h3><p>A loop in the wiring floods the network with its own traffic. The hospital switches to its manual continuity plan to keep patients moving.</p></li>
+      <li><small>Call 1 of 4</small><h3>Shrink it before finding it</h3><p>I cut emergency and pathology off from the core. Imaging and critical care were isolated too.</p></li>
+      <li><small>Call 2 of 4</small><h3>Remove the loop, restart the core</h3><p>We traced it to old switches with no loop protection and took them out. I had the core restarted. Patient records came back first.</p></li>
+      <li><small>Call 3 of 4</small><h3>Hold two systems back</h3><p>Each time imaging and critical care were reconnected, the network turned unstable. I kept them off until we found the second fault.</p></li>
+      <li><small>Call 4 of 4, midnight</small><h3>Full service, 11.5 hours later</h3><p>Links went back one at a time, each checked before the next. The network team, on-site support and the hospital's own IT department did this together.</p></li>
+    </ol>
+    <button id="call" type="button">Call 1: contain it</button></div>
+  </section>
+  <section id="years" class="late">
+    <h2>20 years</h2>
+    <p class="lead">From airport systems to a whole hospital.</p>
+    <ol class="more">
+      <li>2006, Xybase: airport systems, running 24/7</li>
+      <li>2008, Hewlett-Packard: enterprise support for Europe and Asia</li>
+      <li>2010, POS Digicert: planned data centre downtime cut by 40%</li>
+      <li>2025, a 1,200-bed government hospital: RM32M contract, team of 4</li>
+    </ol>
+  </section>
+  <section id="contact">
+    <h2 class="role">Let's talk</h2>
+    <p>I lead infrastructure, and I answer for all four pillars of it.</p>
+    <p class="acts"><a class="main" href="mailto:asrul.hasni@gmail.com?subject=CV%20request%20from%20%5Byour%20company%5D&amp;body=Hi%20Asrul%2C%20I%20saw%20your%20site.%20Please%20send%20your%20full%20CV.">Request my CV</a><a href="https://www.linkedin.com/in/asrul-hasni" target="_blank" rel="noopener">LinkedIn</a><a href="mailto:asrul.hasni@gmail.com">asrul.hasni@gmail.com</a><a href="#top" data-jump="0">Back to start</a></p>
+  </section>
 </main>
-
-<footer>
-  <svg viewBox="0 240 924 320" preserveAspectRatio="none" aria-hidden="true"><path fill="#bf4a2c" d="M0 314C40 345 80 354 118 354 170 354 200 337 250 337 310 337 360 365 408 365 480 365 540 288 636 288 680 288 710 298 750 298 810 298 860 260 924 257V612H0z"/></svg>
-  <svg viewBox="0 240 924 320" preserveAspectRatio="none" aria-hidden="true"><path fill="#6f2f2d" d="M0 457C90 457 130 361 240 361 300 361 340 382 395 382 430 382 460 375 495 375 590 375 640 461 718 461 780 461 840 405 924 404V612H0z"/></svg>
-  <svg viewBox="0 240 924 320" preserveAspectRatio="none" aria-hidden="true"><path fill="#1d1928" d="M0 474C40 460 70 445 108 445 190 445 250 550 342 550 430 550 480 484 570 479 660 476 710 454 772 454 840 454 880 500 924 520V640H0z"/></svg>
-  <div class="wrap">
-    <h2 class="rise">Something that has to stay up?</h2>
-    <p class="acts"><a class="btn" href="mailto:asrul.hasni@gmail.com?subject=CV%20request%20from%20%5Byour%20company%5D&amp;body=Hi%20Asrul%2C%20I%20saw%20your%20site.%20Please%20send%20your%20full%20CV.">Request my CV</a><a class="btn quiet" href="mailto:asrul.hasni@gmail.com">asrul.hasni@gmail.com</a><a class="btn quiet" href="https://www.linkedin.com/in/asrul-hasni" target="_blank" rel="noopener">LinkedIn</a><a class="btn quiet" href="https://github.com/burzhum" target="_blank" rel="noopener">GitHub</a></p>
-    <p class="fine">Putrajaya, Malaysia. Built by Asrul H.</p>
+<ul id="board" aria-hidden="true"></ul>
+<aside id="laptop" aria-label="Laptop" hidden>
+  <div class="lid"><div class="desk">
+    <p class="who">FILE-01<small>File server, made-up data</small></p>
+    <p id="lnow" role="status">Shared drive is almost full</p>
+    <div id="files"><p><b id="fill">96% full</b><i><i></i></i></p><ul></ul></div>
+    <div id="lterm"></div>
+    <button id="clean" type="button">Clean it up</button>
+    <div id="ldone"><b>Contained</b><p>Server safe. No restore needed.</p><button id="onward" type="button">Next: the day everything stopped</button></div>
+  </div></div>
+  <div class="deck"></div>
+</aside>
+<aside id="phone" aria-live="polite" aria-label="Phone" hidden>
+  <div class="screen">
+    <div class="bar"><b>9:41</b><i></i><b>5G</b></div>
+    <p class="who"><span>Vantage</span><small>Made-up data</small></p>
+    <p class="msg good">SW-03 is back. All 10 ports are open.</p>
+    <button type="button" class="msg bad"><b>Security alert</b>214 failed logins on the firewall, all from 203.0.113.24.<u>Follow it</u></button>
+    <button type="button" class="msg raid"></button>
+    <p class="msg watch down"><b>SW-07 is not answering</b>Everything behind it is offline.</p>
+    <p class="msg watch good"><b>SW-07 is back</b>It was down for 4 minutes.</p>
+    <p id="now"></p>
+    <p id="where"><b></b><span></span></p>
+    <div id="term" aria-live="off"></div>
+    <div id="done" role="status"><b>Resolved</b><p>Attacker blocked. Open door closed. Nobody got in.</p></div>
+    <button id="next" type="button"><span><svg viewBox="0 0 24 18" aria-hidden="true"><path d="M1.5 1.5h21v15h-21zM2 2l10 8L22 2"/></svg>Email<small>Made-up data</small></span><b>Shared drive is almost full</b>FILE-01 is 96% full, 41 GB left.<u>Open</u></button>
   </div>
-</footer>
+</aside>
+<button id="port" type="button" hidden><i></i><span>10 ports locked. Click to recover</span></button>
+<dialog id="tool" aria-labelledby="tool-h">
+  <button id="close" type="button" aria-label="Close and go back">&#10005;</button>
+  <h2 id="tool-h">Port recovery</h2>
+  <p class="fake">Working copy, made-up data</p>
+  <div class="row"><span>Switch</span><b>Level 2 East, SW-03</b></div>
+  <div class="row"><span>Status</span><b id="status" role="status">10 ports locked</b></div>
+  <button id="run" type="button">Clear this switch</button>
+  <ol id="log"><li>Connect to SW-03</li><li>Sign in, enable mode</li><li>clear port-security all</li><li>clear port-security sticky</li><li>All 10 ports are back</li></ol>
+</dialog>
+<div id="veil"></div>
+<div id="track"></div>
 <script type="module" src="/src/main.js"></script>
 </body>
 </html>
