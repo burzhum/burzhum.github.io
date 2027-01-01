@@ -19,7 +19,7 @@
 <body>
 <header>
   <a href="#top" data-jump="0">Asrul Hasni</a>
-  <nav aria-label="Sections"><a href="#top" data-jump="0">Start</a><a href="#network" data-jump="1">Network</a><a href="#security" data-jump="1" data-act="2">Security</a><a href="#storage" data-jump="2" data-act="2">Storage</a><a href="#centre" data-jump="3.3" data-act="2">Data Centre</a><a href="#contact" data-jump="6" data-act="2">Contact</a></nav>
+  <nav aria-label="Sections"><a href="#top" data-jump="0">Start</a><a href="#network" data-jump="1">Network</a><a href="#security" data-jump="1" data-act="2">Security</a><a href="#storage" data-jump="2" data-act="2">Storage</a><a href="#centre" data-jump="3.3" data-act="2">Data Centre</a><a href="#built" data-jump="5" data-act="2">Apps</a><a href="#years" data-jump="6" data-act="2">Experience</a><a href="#contact" data-jump="7" data-act="2">Contact</a></nav>
 </header>
 <main>
   <section id="top">
@@ -41,28 +41,30 @@
       <h3>What I did</h3>
       <p>I designed a web tool: pick the switch, press one button, and it runs the whole sequence. I set the requirements, architecture, deployment and testing. AI agents wrote most of the code.</p>
       <h3>The result</h3>
-      <p>One button replaces the manual sign-in, and every clear is logged.</p>
+      <p>One button replaces the manual work. Staff sign in, see only their own zone, and every clear is logged.</p>
+      <h3>What I would add next</h3>
+      <p>A check before and after, and one port at a time.</p>
     </div>
   </section>
   <section id="security" class="late">
     <h2>Security</h2>
     <p class="lead">I run security for the same hospital.</p>
-    <p class="more">The monitoring I built sends alerts to my phone. I trace the path, stop the source and check that nothing got in.</p>
+    <p class="more">An example incident. The firewall raises the alert. I trace the path, block the source, close the open door and check that nothing got in.</p>
   </section>
   <section id="storage" class="late">
     <h2>Storage</h2>
     <p class="lead">I run storage for the same hospital.</p>
-    <p class="more"><span>I backed up the shared drive, cleared out what did not belong and set one rule: work files only.</span><button id="after" type="button" hidden>Scroll to see why it mattered</button></p>
+    <p class="more"><span>I run capacity as a routine: back up, clear out, set limits, and block what does not belong. One rule here: work files only.</span></p>
   </section>
   <section id="contained" class="late">
     <h2>Contained</h2>
-    <p class="lead">Seven weeks later ransomware hit a PC. My rule blocked it at the server.</p>
-    <p class="more">Endpoint protection stopped the malware. My team isolated the PC. The server stayed safe.</p>
+    <p class="lead">Seven weeks later ransomware hit a PC. Endpoint protection caught it, and my rule blocked it at the file server.</p>
+    <p class="more">My team took the PC off the network and scanned it. No server operating system was compromised.</p>
   </section>
   <section id="centre" class="late">
     <h2>Data Centre</h2>
-    <p class="lead">I run the data centre for the same hospital.</p>
-    <p class="more">The outage took 11.5 hours and four calls, all mine. Since then I built monitoring for the whole estate, and it alerts me on WhatsApp.<button class="on" id="toyears" type="button">Scroll on for the 20 years behind it</button></p>
+    <p class="lead">I run the data centre for the same hospital, leading a team of 4 specialists on a RM32M contract.</p>
+    <p class="more">I lead for the contractor, next to the hospital's own IT department. Our target is 99.90% availability. After the outage came loop protection, port security and Wazuh, and I built my own monitoring.<button id="tobuilt" type="button">Next: what I built</button></p>
   </section>
   <section id="calls" aria-label="The outage, December 2025"><div>
     <ol>
@@ -74,15 +76,139 @@
     </ol>
     <button id="call" type="button">Call 1: contain it</button></div>
   </section>
+  <section id="built" class="late">
+    <h2>What I built</h2>
+    <p class="lead">24 apps: 10 for the hospital, 3 for clients, 11 of my own. Click one to open it.</p>
+    <p class="more">I find the problem, set the requirements, design, test, deploy and maintain. AI agents write most of the code.<button id="toyears" type="button">Next: the 20 years behind it</button></p>
+    <div id="apps">
+      <h3 data-mark="sun">For the hospital</h3>
+      <article data-big><h4>Vantage</h4>
+        <p><b>Problem</b>Faults in the data centre showed up in a monthly report, sometimes weeks after they started.</p>
+        <p><b>What I built</b>One console that watches the network, servers, storage, firewall and backups. It also warns before a warranty or licence runs out.</p>
+        <ol class="flow"><li>Five sources</li><li>Checked every 5 minutes</li><li>History kept</li><li>Alert rules</li><li>WhatsApp</li></ol>
+        <p class="why">It only reads, so it cannot change what it watches. It checks twice before it calls a device down. A message that fails is kept and sent again.</p>
+        <p><b>Result</b>Problems show up the day they happen, not the month after.</p>
+        <p class="with">Node, Express, SQLite</p></article>
+      <article><h4>Device Maintenance</h4>
+        <p><b>Problem</b>Maintenance for 2,500+ devices was tracked in spreadsheets, with no proof the work was done.</p>
+        <p><b>What I built</b>One app for the whole job: schedules, job lists, signed visit records, PDF reports, and a tracker for spare equipment on loan.</p>
+        <p><b>Result</b>Every visit is signed, and the report takes one click.</p>
+        <p class="with">React, Express, PostgreSQL</p></article>
+      <article><h4>Switch Port Recovery</h4>
+        <p><b>Problem</b>When a port locked itself, someone had to sign in to the switch and clear it by hand.</p>
+        <p><b>What I built</b>A web tool that clears the chosen switch and records who did it, where and the result.</p>
+        <p><b>Result</b>Any signed-in team member can do it for their own zone.</p>
+        <p class="with">Node, Express, SQLite</p></article>
+      <article><h4>Device Status Board</h4>
+        <p><b>Problem</b>2,500+ PCs and printers, and "is it really down?" meant a walk to the ward.</p>
+        <p><b>What I built</b>A live board of every device by department. It checks that each machine is really the one on record before it raises an alarm.</p>
+        <p><b>Result</b>The first answer comes from a desk, not a walk.</p>
+        <p class="with">React, Express, PostgreSQL</p></article>
+      <article><h4>App Health + Alerts</h4>
+        <p><b>Problem</b>A dozen internal apps, no single view of their health, and alerts nobody saw.</p>
+        <p><b>What I built</b>One health page and an in-house WhatsApp service that messages the team when an app fails.</p>
+        <p><b>Result</b>The team hears about a failure from the system itself.</p>
+        <p class="with">Node, NestJS</p></article>
+      <article><h4>Contract Compliance</h4>
+        <p><b>Problem</b>A 300-clause service contract was tracked in a spreadsheet.</p>
+        <p><b>What I built</b>A secure checklist that mirrors the contract clause by clause, with the evidence attached to each one.</p>
+        <p><b>Result</b>One place to show what is done, ready for an audit.</p>
+        <p class="with">Node, Express</p></article>
+      <article><h4>Knowledge Base</h4>
+        <p><b>Problem</b>Years of fixes lived in an old helpdesk and in a few people's heads.</p>
+        <p><b>What I built</b>A searchable library of 2,400+ fixes joined to the hardware register. It spots the same problem written six ways and merges it.</p>
+        <p><b>Result</b>New engineers find the fix first, before they have to find who knew it.</p>
+        <p class="with">React, Express, PostgreSQL</p></article>
+      <article><h4>Ward PC Restarter</h4>
+        <p><b>Problem</b>Slow PCs across the wards, many not restarted in weeks.</p>
+        <p><b>What I built</b>Pick a department and it restarts only the PCs that need it, in small waves. It warns users first and logs every step.</p>
+        <p class="with">React, Express, PowerShell</p></article>
+      <article><h4>Field Attendance</h4>
+        <p><b>Problem</b>There was no way to confirm that field staff were on site.</p>
+        <p><b>What I built</b>Phone check-in that works only inside each site's GPS boundary, with a live page for supervisors.</p>
+        <p><b>Result</b>Being on site is recorded, not just claimed.</p>
+        <p class="with">React, PocketBase</p></article>
+      <article><h4>Team Tasks</h4>
+        <p><b>Problem</b>A technical team across several zones ran on chat messages and memory.</p>
+        <p><b>What I built</b>A task system where every job has an owner, a zone and a deadline, with a daily WhatsApp summary.</p>
+        <p class="with">React, Express, PostgreSQL</p></article>
+      <h3 data-mark="blue">For clients</h3>
+      <article><h4>Aries Engineering</h4>
+        <p>An industrial automation firm had an ageing site that undersold its robotics work. I rebuilt it with a robot arm that follows your cursor, and moved it live on their own domain.</p>
+        <p class="with">React, Vite, Framer Motion</p>
+        <p><a href="https://www.ariesgroups.com" target="_blank" rel="noopener">ariesgroups.com</a></p></article>
+      <article><h4>Zienz Tech</h4>
+        <p>A software and ICT supplier had its whole catalogue on one page. I rebuilt it with a 3D home page, a page for each of 36 products, and enquiries that open in WhatsApp.</p>
+        <p class="with">Astro, three.js</p>
+        <p><a href="https://zienztech.com" target="_blank" rel="noopener">zienztech.com</a></p></article>
+      <article><h4>Kodira Works</h4>
+        <p>A new IT and bookkeeping business needed a front door and a back office. I built a 3D public site, and a private portal for quotations, invoices and renewals.</p>
+        <p class="with">three.js, React, Express, SQLite</p>
+        <p><a href="https://kodira-works.com" target="_blank" rel="noopener">kodira-works.com</a></p></article>
+      <h3 data-mark="ink">My own</h3>
+      <article><h4>Kestrel</h4>
+        <p>Company IT teams lose track of equipment in spreadsheets. I built a subscription product that keeps every asset, maintenance round and loan in one place. Technicians finish jobs on a phone, and the PDF report writes itself. Each customer has a separate database.</p>
+        <p class="with">React, Express, SQLite</p>
+        <p><a href="https://kestrel.kodira-works.com" target="_blank" rel="noopener">kestrel.kodira-works.com</a></p></article>
+      <article><h4>E46 BCOM</h4>
+        <p>A car club needed more than a group chat. I built its home as one night drive you scroll through, with membership, drives and member cards behind it.</p>
+        <p class="with">three.js, Express, SQLite</p>
+        <p><a href="https://bcom.kodira-works.com" target="_blank" rel="noopener">bcom.kodira-works.com</a></p></article>
+      <article><h4>KilatOS</h4>
+        <p>A product concept for mobile car washes: a customer app, a field app and an admin console. All three are connected in the demo, so you can book as a customer and run the job as the technician.</p>
+        <p class="with">React, Vite</p>
+        <p><a href="https://kodira-works.com/kilatos/" target="_blank" rel="noopener">Open the demo</a></p></article>
+      <article data-gap><h4>Kancil Kira</h4>
+        <p>A free maths game for Years 1 to 6, in Malay and English. Each right answer hops Sang Kancil onto the next crocodile. No ads, no accounts.</p>
+        <p class="with">JavaScript, no dependencies</p>
+        <p><a href="https://burzhum.github.io/kancil-kira/" target="_blank" rel="noopener">Play it</a></p></article>
+      <article><h4>Village Platform</h4>
+        <p>A village community was spread over a dozen chat groups. I built one place for announcements, complaints, hall bookings, aid and local jobs.</p>
+        <p class="with">Express, PostgreSQL, Vite</p>
+        <p><a href="https://zienztech.com/kampungku/" target="_blank" rel="noopener">zienztech.com/kampungku</a></p></article>
+      <article><h4>Kapsyen</h4>
+        <p>An AI caption writer. It takes a product or a topic and returns posts for Threads and Facebook or a TikTok script. If one AI model is busy, the next takes over.</p>
+        <p class="with">React, Express, Gemini API</p></article>
+      <article><h4>Quran Tracker</h4>
+        <p>A reading programme ran on paper. I built a teacher and student app with progress rings, recitations reviewed online and a video certificate at the end.</p>
+        <p class="with">React, Express, PostgreSQL</p></article>
+      <article><h4>AI Office</h4>
+        <p>I run several AI coding agents at once, so I built them an office. Each one walks to its own desk when it starts work, with its usage over its head.</p>
+        <p class="with">Node, Canvas</p></article>
+      <article><h4>GrottoMud</h4>
+        <p>The online text game I played in 1998, back online. I fixed about 25 old bugs and moved the code to 64-bit without losing a room of the original world.</p>
+        <p class="with">C, CircleMUD, gdb</p>
+        <p><a href="https://www.hiddengrotto.org" target="_blank" rel="noopener">hiddengrotto.org</a></p></article>
+      <article><h4>Grotto Client</h4>
+        <p>A desktop app, so friends can play the game without old tools. Installers for Windows, macOS and Linux build themselves.</p>
+        <p class="with">Electron, esbuild</p>
+        <p><a href="https://github.com/burzhum/grotto-client" target="_blank" rel="noopener">View the code</a></p></article>
+      <article><h4>Hidden Grotto</h4>
+        <p>The home page and story of the game, on its own domain, linked from the welcome screen inside the game.</p>
+        <p class="with">nginx, HTML, CSS</p>
+        <p><a href="https://www.hiddengrotto.org" target="_blank" rel="noopener">hiddengrotto.org</a></p></article>
+      <h3 data-mark="sun">Skills</h3>
+      <article data-each="dt"><h4>Skills</h4>
+        <dl><dt>Infrastructure</dt><dd>VMware ESXi, Hyper-V, Windows Server, Linux, Active Directory, DNS and DHCP</dd><dt>Network</dt><dd>Cisco Catalyst L2/L3, Sangfor, Fortinet, VLAN, STP, firewall policy</dd><dt>Monitoring + Security</dt><dd>Wazuh, PRTG, Nagios, SolarWinds, endpoint security, incident response</dd><dt>Backup + Storage</dt><dd>Veeam, HPE SAN, Synology NAS, tape, recovery planning, PACS and DICOM</dd><dt>Service Delivery</dt><dd>SLA and KPI reporting, continuity and recovery, root cause reports, stakeholders</dd><dt>Building with AI</dt><dd>React, Node, Express, PostgreSQL, Electron, CI/CD, directing AI agents</dd></dl></article>
+    </div>
+  </section>
   <section id="years" class="late">
     <h2>20 years</h2>
     <p class="lead">From airport systems to a whole hospital.</p>
+    <div id="taught"><p>What each job taught me</p>
+      <ul>
+        <li><b>Xybase</b> Keep it running, day and night.</li>
+        <li><b>Hewlett-Packard</b> Fix it within the SLA, in any time zone.</li>
+        <li><b>POS Digicert</b> Plan the change so production never stops. <span>I moved its VMware platform with zero production downtime.</span></li>
+        <li><b>The hospital</b> Lead the people, and answer for the result.</li>
+      </ul></div>
     <ol class="more">
-      <li>2006, Xybase: airport systems, running 24/7</li>
-      <li>2008, Hewlett-Packard: enterprise support for Europe and Asia</li>
-      <li>2010, POS Digicert: planned data centre downtime cut by 40%</li>
-      <li>2025, a 1,200-bed government hospital: RM32M contract, team of 4</li>
+      <li>2006, Xybase. Technical Support Engineer: airport systems running 24/7, Ministry of Finance and Ministry of Education projects, PC maintenance</li>
+      <li>2008, Hewlett-Packard. Technical Support Engineer, Level 2: worldwide enterprise support covering EMEA, APAC and WW, on HP-UX, AIX, Linux and Windows servers</li>
+      <li>2010, POS Digicert. IT Infrastructure and Service Delivery Engineer: where I honed my infrastructure skills, mostly for government clients. Planned data centre downtime cut by 40%</li>
+      <li>2025 to now: Lead, Network &amp; Server Engineering. I lead the 4-man specialist team in a 1,200+ bed government hospital, on an RM32M contract</li>
     </ol>
+    <button id="hatch" type="button" aria-label="Enter the rabbit hole"></button>
   </section>
   <section id="contact">
     <h2 class="role">Let's talk</h2>
@@ -91,6 +217,8 @@
   </section>
 </main>
 <ul id="board" aria-hidden="true"></ul>
+<div id="job" aria-hidden="true"></div>
+<div id="rack" role="region" aria-label="Apps and skills in the rack" hidden></div>
 <aside id="laptop" aria-label="Laptop" hidden>
   <div class="lid"><div class="desk">
     <p class="who">FILE-01<small>File server, made-up data</small></p>
@@ -98,16 +226,17 @@
     <div id="files"><p><b id="fill">96% full</b><i><i></i></i></p><ul></ul></div>
     <div id="lterm"></div>
     <button id="clean" type="button">Clean it up</button>
-    <div id="ldone"><b>Contained</b><p>Server safe. No restore needed.</p><button id="onward" type="button">Next: the day everything stopped</button></div>
+    <button id="after" type="button" hidden>Next: why it mattered</button>
+    <div id="ldone"><b>Contained</b><p>No server operating system was compromised.</p><button id="onward" type="button">Next: the day everything stopped</button></div>
   </div></div>
   <div class="deck"></div>
 </aside>
 <aside id="phone" aria-live="polite" aria-label="Phone" hidden>
   <div class="screen">
     <div class="bar"><b>9:41</b><i></i><b>5G</b></div>
-    <p class="who"><span>Vantage</span><small>Made-up data</small></p>
+    <p class="who"><span>Alerts</span><small>Made-up data</small></p>
     <p class="msg good">SW-03 is back. All 10 ports are open.</p>
-    <button type="button" class="msg bad"><b>Security alert</b>214 failed logins on the firewall, all from 203.0.113.24.<u>Follow it</u></button>
+    <button type="button" class="msg bad"><b>Firewall alert</b>214 failed logins on the firewall, all from 203.0.113.24.<u>Follow it</u></button>
     <button type="button" class="msg raid"></button>
     <p class="msg watch down"><b>SW-07 is not answering</b>Everything behind it is offline.</p>
     <p class="msg watch good"><b>SW-07 is back</b>It was down for 4 minutes.</p>
@@ -123,10 +252,17 @@
   <button id="close" type="button" aria-label="Close and go back">&#10005;</button>
   <h2 id="tool-h">Port recovery</h2>
   <p class="fake">Working copy, made-up data</p>
-  <div class="row"><span>Switch</span><b>Level 2 East, SW-03</b></div>
-  <div class="row"><span>Status</span><b id="status" role="status">10 ports locked</b></div>
+  <div class="row"><b>Level 2 East, SW-03</b><b id="status" role="status">10 ports locked</b></div>
   <button id="run" type="button">Clear this switch</button>
-  <ol id="log"><li>Connect to SW-03</li><li>Sign in, enable mode</li><li>clear port-security all</li><li>clear port-security sticky</li><li>All 10 ports are back</li></ol>
+  <div id="cli" popover="manual" aria-hidden="true"><p>SW-03<small>Made-up data</small></p><pre></pre></div>
+</dialog>
+<dialog id="mail" aria-labelledby="mail-h">
+  <p class="who">Mail<small>Made-up data</small><button id="mailx" type="button" aria-label="Close the email">&#10005;</button></p>
+  <p class="from"><b>FILE-01</b><span>To: Infrastructure team</span></p>
+  <h2 id="mail-h">Shared drive is almost full</h2>
+  <div class="gauge" aria-hidden="true"><i></i></div>
+  <p>Drive D: on FILE-01 is 96% full, with 41 GB left. When it fills up, nobody can save their work.</p>
+  <button id="mailgo" type="button">Open the file server</button>
 </dialog>
 <div id="veil"></div>
 <div id="track"></div>

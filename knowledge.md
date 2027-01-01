@@ -8,7 +8,10 @@ Asrul's public portfolio, live at https://burzhum.github.io. This repo is **publ
 
 - Design: "Four pillars" (31 Dec 2026). One 3D data centre, one unbroken trip driven by scroll: the name, Network (clear a locked switch), Security (follow an alert to the firewall), Storage (clean a shared drive, then the ransomware it stopped), the December 2025 outage as four calls, Data Centre, 20 years, Contact. No metaphors, no people, made-up data on every screen. The older designs are git tags `site-flight-2026`, `site-desk-2026` and `site-2026`.
 - Stack: plain JS + Vite + three.js. `index.html` = all the text, `src/main.js` = the scene, `src/style.css`, `src/type-3d.json` = letters for the 3D words. Without WebGL the page is plain readable sections. With reduced motion the view jumps between chapters.
-- Scroll position `g` runs 0 to 6, one unit per chapter; `stage` is how much of it the visitor has unlocked. Everything in the outage follows `g` alone, so it plays the same both ways.
+- The app rack (chapter 5) is built from the `#apps` list in `index.html`: one `<article>` = one unit, `data-big` fills a row, `data-gap` leaves the next bay empty, page order = rack order. Add or edit an app there only.
+- Past the data centre text the view is pulled into the app rack (`snap`, and the same into the storage rack from the email button and to each year in the career ride, see `YEARS`), and `boom` counts the seconds since it locked in: it drives the camera kick, the rattle and shockwave in the rain shader and the light down the units. Reduced motion skips all of it.
+- The page ends at the app rack the first time. It opens up after 4 seconds there, or at once with the Next button. An open app holds the scroll until it is closed.
+- Scroll position `g` runs 0 to 7, one unit per chapter; `stage` is how much of it the visitor has unlocked. Everything in the outage follows `g` alone, so it plays the same both ways.
 
 ## Commands
 
@@ -54,3 +57,9 @@ Never weaken, skip, or edit either gate. Never add the client's name, its locati
 - Over the moving canvas change only colour and opacity. Panels must come to rest flat and at true size.
 - Anything readable that hangs in the room is hidden once the view is behind it, or it reads backwards.
 - Test in Firefox first (the owner's browser), then Chromium and WebKit.
+- The career ride ends in two neon boxes (`neon`, `lay6`, `neons` in `src/main.js`). They are 3D, placed from the window size; the left one fits the HTML text over it, so a longer text there needs a look at the box too.
+- The impact is a 3D blast (`hit`, `heart`, `shell6`, `shards` in `src/main.js`): the wave is measured as distance in space, so it runs over floor and walls alike. The shell has no fill on purpose, so the screen never flashes. `endGeo` is the wall that closes the career ride.
+- The rain on the floor always runs from the wall ahead to the visitor: `flow` is set per scene from `g`. A new scene that looks another way needs its own line there.
+- The rabbit hole (`hatch`, `whisper`, `fall`, `PIT` in `src/main.js`): on click one picture of the canvas is taken and the `PIT` shader bends it, so the scene is not drawn during the fall. The HTML text is animated into the hole separately. It ends at Contact; Escape or a click skips to the end.
+- Experience to Contact is one pull too (`site === 7`): the cables are reeled in, the letters fly in (`arrive`, `loose`) and light up one by one after the impact.
+- Out of the rabbit hole (`spat`, `FLING`): the view tumbles out, the letters whirl out of the middle and the blast is green (`flare`) instead of gold.

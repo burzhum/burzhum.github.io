@@ -61,7 +61,9 @@ main section>*+*{margin-top:1rem}
 .msg{margin-bottom:.6rem;padding:.7rem .9rem;border-radius:1.1rem .3rem 1.1rem 1.1rem;background:#303538;font-size:1.12rem;opacity:0;transform:translateY(16px);transition:opacity .3s,transform .4s}
 .msg.on{opacity:1;transform:none}
 .msg b{display:block}
-.msg.good{background:#14703d}.msg.down{background:#a81e1e}
+.msg.good{background:#14703d}#phone.fresh .msg.good{animation:flash .5s .35s 3}
+@keyframes flash{50%{background:#1d9a55;box-shadow:0 0 0 .3rem #5fdd8e}}
+.msg.down{background:#a81e1e}
 #phone.third .msg:not(.watch),#phone:not(.third) .watch{display:none}
 :is(.msg.bad,.raid){display:block;width:100%;border:0;font-family:inherit;line-height:inherit;color:inherit;text-align:left;cursor:pointer;visibility:hidden;background:#a81e1e}
 :is(.msg.bad,.raid).on{visibility:visible;pointer-events:auto}
@@ -101,7 +103,7 @@ main section>*+*{margin-top:1rem}
 @keyframes ping{to{transform:scale(1.25,1.6);opacity:0}}
 #port span{position:absolute;left:calc(100% + 12px);top:50%;translate:0 -50%;background:var(--c);color:#0a0505;padding:.45rem .8rem;border-radius:6px;white-space:nowrap}
 #port:hover span{background:#fff}
-#port.ok{--c:#6aa6ff}
+#port.ok{--c:#5fdd8e}
 #port.ok i::after{animation:none}
 .gl #veil{display:block;position:fixed;inset:0;z-index:4;background:var(--bg);opacity:0;pointer-events:none;transition:opacity .28s}
 #veil.on{opacity:1!important}
@@ -110,26 +112,72 @@ dialog{position:fixed;inset:0 0 0 auto;margin:auto clamp(1rem,4vw,4rem) auto aut
 dialog.in{opacity:1;transform:none}
 dialog::backdrop{background:none}
 dialog h2{font-size:2.8rem;line-height:.9}
-dialog #case{font-size:.98rem;line-height:1.36}
-dialog h3{margin-top:.6rem}
+#tool{padding:min(1.3rem,2.2vh) 1.5rem}#tool h2{font-size:min(2.6rem,6.4vh)}#tool .fake{margin-top:.15rem}#tool #case{font-size:clamp(.82rem,2.35vh,.98rem);line-height:1.32}
+dialog h3{margin-top:.4rem}
 .fake{color:var(--dim);font-size:.95rem;margin:.2rem 0 .7rem}
 .row{display:flex;justify-content:space-between;padding:.4rem 0;border-top:1px solid var(--line)}
 .row span{color:var(--dim)}
 #status{color:var(--badtext)}
-.ok #status{color:var(--live)}
+.ok #status{color:#5fdd8e}
 #run{width:100%;margin-top:.7rem;padding:.85rem;border:0;border-radius:8px;background:var(--sun);color:var(--onsun);font:600 1.15rem S,sans-serif;cursor:pointer}
 #run:hover{background:var(--sun2)}
 #run:disabled{background:var(--soft);color:var(--dim);cursor:default}
 #close{position:absolute;right:1rem;top:1rem;width:44px;height:44px;border:0;border-radius:8px;background:var(--soft);color:var(--ink);font-size:1.1rem;cursor:pointer}
 #close:hover{background:var(--line)}
-#log{list-style:none;padding:0;margin-top:.6rem;font:.92rem/1.45 ui-monospace,Consolas,monospace;color:var(--dim)}
-#log li::before{content:"\00b7";display:inline-block;width:1.4rem}
-#log .on{color:var(--live)}
-#after{padding:.4rem 0;border:0;background:none;color:var(--sun);font:600 1.35rem S,sans-serif;text-align:left;cursor:pointer;pointer-events:auto}
+/* see-through, so the ports are seen coming back behind it. No blur: blurring over the 3D picture is slow in Firefox */
+#cli{position:fixed;inset:auto auto 13vh clamp(1.2rem,4vw,4rem);width:min(36rem,calc(96vw - min(29rem,42vw) - 2*clamp(1.2rem,4vw,4rem)));margin:0;padding:0;border:1px solid #2fae6699;border-radius:.7rem;background:rgb(1 10 6/.62);color:#d9efe2;overflow:hidden;pointer-events:none;will-change:opacity,transform;opacity:.004;transform:translateY(14px) scale(.96);transition:opacity .3s,transform .35s cubic-bezier(.2,.9,.3,1)}
+#cli.on{opacity:1;pointer-events:auto;transform:none}
+#cli p{display:flex;justify-content:space-between;align-items:baseline;padding:.4rem .9rem;background:rgb(47 174 102/.22);font-weight:600;font-size:1rem}#cli small{font-weight:400;font-size:.9rem}
+#cli pre{height:11.6em;margin:0;padding:.8rem .9rem;font:1.08rem/1.6 ui-monospace,Consolas,monospace;white-space:pre-wrap;contain:strict}#cli :is(span,b){display:block;font-weight:400}#cli i{font-style:normal;color:#5fdd8e}#cli b:last-child:not(:first-child){color:#5fdd8e;font-weight:700}
+#cli span:last-child i::after{content:"\2588"}
 #after[hidden]{display:none}
-#toyears{display:none}
-.gl #toyears{display:block;margin-top:.6rem;padding:.2rem 0;border:0;background:none;color:var(--sun);font:600 1.35rem S,sans-serif;cursor:pointer;pointer-events:auto}
-.gl #centre .lead{bottom:calc(5vh + 7.6rem)}
+#toyears,#tobuilt{display:none}
+.gl :is(#toyears,#tobuilt){display:block;margin-top:.9rem;padding:.65rem 1.2rem;border:0;border-radius:.6rem;background:var(--sun);color:var(--onsun);font:600 1.2rem S,sans-serif;cursor:pointer;pointer-events:auto}
+.gl #centre .lead{bottom:calc(5vh + 10.2rem)}
+/* whatever the visitor should press next calls for it: a ring leaves the button, a link blinks. It stops under the pointer */
+:is(#run,#clean,#after,#onward,#call,#tobuilt,#toyears,#mailgo){position:relative}
+:is(#run,#clean,#after,#onward,#call,#tobuilt,#toyears,#mailgo):not(:disabled,:hover)::after{content:"";position:absolute;inset:0;border:3px solid var(--sun);border-radius:inherit;pointer-events:none;animation:call 1.5s ease-out infinite}
+@keyframes call{0%{transform:none;opacity:1}80%,to{transform:scale(1.09,1.5);opacity:0}}
+.ok #run::after{display:none}
+:is(.msg,#next) u{display:table!important;margin-top:.5rem!important;padding:.3rem .9rem;border-radius:.5rem;background:var(--sun);color:var(--onsun);text-decoration:none;animation:blink 1.1s ease-in-out infinite}
+@keyframes blink{50%{opacity:.25}}
+.go{animation:blink 1.8s ease-in-out infinite}:is(.go,.msg,#next):hover,:is(.msg,#next):hover u{animation:none}
+#phone.ok .msg.bad u{background:none;color:inherit;padding:0;text-decoration:underline;animation:none}
+/* the alert email */
+#mail{inset:0;margin:auto;width:min(34rem,92vw);padding:0 1.6rem 1.6rem;border-radius:14px;background:#f4f2ec;color:#15181a;border:0;transform:translateY(40px) scale(.94);overflow:hidden}
+#mail.in{transform:none}#mail::backdrop{background:#000a}
+#mail .who{align-items:center;gap:.8rem;margin:0 -1.6rem 1.1rem;padding:.6rem .8rem .6rem 1.6rem;background:#22282b;color:var(--ink);font-size:1.15rem}#mail .who small{margin-left:auto}
+#mailx{width:40px;height:40px;border:0;border-radius:8px;background:#3b4247;color:#fff;font-size:1rem;cursor:pointer}
+#mail .from{display:flex;justify-content:space-between;font-size:1.05rem;color:#4a5054}#mail .from b{color:#15181a}
+#mail h2{margin:.5rem 0 .8rem;font-size:2.9rem}
+.gauge{height:.8rem;margin-bottom:.9rem;border-radius:.4rem;background:#d3d0c8;overflow:hidden}.gauge i{display:block;width:96%;height:100%;background:#c22626}
+#mailgo{margin-top:1.2rem;padding:.75rem 1.4rem;border:0;border-radius:.6rem;background:var(--sun);color:var(--onsun);font:600 1.2rem S,sans-serif;cursor:pointer}#mailgo:hover{background:var(--sun2)}
+/* what I built: the plain list, then the rack with one story beside it */
+#apps article{margin-top:1.1rem;max-width:36rem}#apps h3{margin-top:2.2rem;font-size:1.3rem}#apps h4{font-size:1.2rem}#apps p{margin-top:.35rem}#apps b{display:block;font-weight:600;color:var(--live)}
+#apps .with{color:var(--dim);font-size:1rem}#apps .with::before{content:"Built with "}#apps a{color:var(--sun);font-weight:600;text-decoration:underline;text-underline-offset:.2em}
+#apps dt{margin-top:.6rem;font-weight:600;color:var(--live)}#apps dd{margin:0}
+.flow{list-style:none;padding:0;margin:.8rem 0;display:flex;gap:.4rem}
+.flow li{flex:1 1 auto;width:min-content;padding:.45rem .55rem;border-radius:.5rem;background:var(--soft);font-size:.95rem;line-height:1.2}
+#rack,#job{display:none}
+.gl #rack{display:block;position:fixed;z-index:2;left:0;top:0;width:1000px;height:0;transform-origin:0 0;visibility:hidden}
+#rack button{position:absolute;padding:0;border:0;border-radius:6px;background:none;cursor:pointer}
+.gl #built::before{background:linear-gradient(rgb(var(--haze)/.85),#0000 17%),linear-gradient(90deg,rgb(var(--haze)/.95) 34%,#0000 54%)}
+.gl :is(#built,#storage,#years,#contact).slam h2{animation:slam .45s linear}
+@keyframes slam{0%{translate:-26px 9px}14%{translate:17px -8px}28%{translate:-11px 6px}45%{translate:7px -4px}65%{translate:-3px 2px}100%{translate:0}}
+.gl #built h2{font-size:min(8vw,17vh)}.gl #built :is(.lead,.more){max-width:min(31rem,40vw)}.gl #built .lead{bottom:calc(5vh + 9.2rem)}
+.gl :is(#toyears,#tobuilt):hover{background:var(--sun2)}
+.gl #built.picked :is(.lead,.more){display:none}
+.gl #apps{top:calc(11vh + min(8vw,17vh));bottom:4vh;width:min(36rem,43vw);pointer-events:none}
+.gl #apps :is(h3,article){display:none}
+.gl #apps article.on{display:block;position:relative;max-width:none;max-height:100%;margin:0;padding:1.1rem 1.3rem 1.2rem;overflow:auto;scrollbar-width:thin;border:1px solid var(--line);border-radius:12px;background:var(--panel);font-size:clamp(.8rem,2.2vh,1.0625rem);line-height:1.34;pointer-events:auto;animation:come .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes come{from{transform:translateX(3rem);opacity:0}}
+.gl #apps h4{padding-right:3rem;font:900 clamp(2rem,2.9vw,3.2rem)/.95 X,Impact,sans-serif;text-transform:uppercase}
+.gl #apps p{margin-top:.55rem}
+.gl #apps dl{display:grid;grid-template-columns:auto 1fr;gap:.45rem 1rem;margin-top:.7rem}.gl #apps dt{margin:0;color:var(--ink)}.gl #apps dt.on{color:var(--sun)}.gl #apps dd{color:var(--dim)}.gl #apps dt.on+dd{color:var(--ink)}
+.shut{position:absolute;right:.8rem;top:.8rem;width:44px;height:44px;border:0;border-radius:8px;background:var(--soft);color:var(--ink);font-size:1.1rem;cursor:pointer}.shut:hover{background:var(--line)}
+.gl .flow{position:relative;overflow:hidden}
+.gl .flow::after{content:"";position:absolute;left:0;bottom:0;width:100%;height:3px;background:linear-gradient(90deg,#0000,var(--sun)) 0/18% 100% no-repeat;animation:flow 3s linear infinite}
+@keyframes flow{from{transform:translateX(-18%)}to{transform:translateX(100%)}}
 /* the outage: one call at a time, and what each system is doing */
 #calls ol,#years ol,#board{list-style:none;padding:0}
 #calls small{color:var(--dim);font-size:1.05rem}#calls h3{margin:0;font:900 clamp(2rem,3.3vw,3.8rem)/.95 X,Impact,sans-serif;color:var(--ink);text-transform:uppercase}
@@ -144,19 +192,28 @@ dialog h3{margin-top:.6rem}
 .gl #board{display:block;position:fixed;z-index:2;right:clamp(1.2rem,4vw,4rem);bottom:5vh;width:19rem;pointer-events:none;opacity:0;visibility:hidden}
 #board li{display:flex;justify-content:space-between;padding:.45rem 0;border-top:1px solid var(--line);font-weight:600;font-size:1.15rem}
 #board b{color:var(--badtext)}#board .c b{color:var(--dim)}#board .w b{color:var(--sun)}#board .o b{color:#5fdd8e}
-.gl #years::before{display:none}.gl #years h2{font-size:9.6vw}.gl #years .lead{bottom:calc(5vh + 1rem)}.gl:not(.still) #years ol{display:none}
+.gl #years::before{display:none}.gl #years h2{font-size:9.6vw}.gl #years .lead{z-index:1;bottom:auto;top:calc(12vh + 9vw)}.gl #years h2{z-index:1}
+#taught ul{list-style:none;padding:0}#taught p{color:var(--dim)}#taught b{display:block;color:#7db6ff}#taught li{margin-top:.55rem}
+.gl #taught{position:absolute;left:clamp(1.2rem,4vw,4rem);top:calc(12vh + 9vw + 3.1rem);max-width:min(34rem,38vw);font-size:clamp(1rem,1.25vw,1.4rem);line-height:1.35}.gl.still #taught{display:none}
+@media not all and (max-aspect-ratio:1/1){ /* sized by height, to stay inside the neon box */
+  .gl:not(.still) #years>*{left:4.4vw}.gl:not(.still) #years h2{top:16.5vh;font-size:min(8.6vw,17vh)}.gl:not(.still) #years .lead{top:32vh;font-size:min(1.9vw,3.9vh)}.gl:not(.still) #taught{top:39.5vh;max-width:40vw;font-size:clamp(.9rem,min(1.25vw,2.7vh),1.6rem)}
+}
+.gl:not(.still) #years ol{display:none}
 .gl #contact{inset:auto auto 6vh 6.4vw}
 .gl #contact>*{margin:0 0 .7rem}.gl #contact .role{font-size:clamp(3rem,5vw,6rem)}
 .acts{max-width:27rem;display:flex;flex-wrap:wrap;gap:.7rem}.acts a{padding:.65rem 1.15rem;border-radius:.6rem;background:var(--soft);font-weight:600;pointer-events:auto}
 .acts a:hover{background:var(--line)}.acts .main{background:var(--sun);color:var(--onsun)}.acts .main:hover{background:var(--sun2)}
 /* the laptop comes up shut and opens. Like the phone it rests flat and at true size */
 #laptop{display:none}
-.gl #laptop{display:block;position:fixed;z-index:3;right:clamp(1rem,3vw,3rem);bottom:0;width:min(47rem,51vw);transform:translateY(105%);visibility:hidden;pointer-events:none;transition:transform .8s cubic-bezier(.2,.85,.25,1),visibility 0s .8s}
+.gl #laptop{display:block;position:fixed;z-index:3;right:clamp(1rem,3vw,3rem);bottom:1.9rem;width:min(47rem,51vw);transform:translateY(calc(105% + 1.9rem));visibility:hidden;pointer-events:none;transition:transform .8s cubic-bezier(.2,.85,.25,1),visibility 0s .8s}
 .gl #laptop.on{transform:none;visibility:visible;transition:transform .8s cubic-bezier(.2,.85,.25,1),visibility 0s}
-.lid{margin:0 3.4%;padding:.7rem .7rem .9rem;border-radius:1.1rem 1.1rem 0 0;background:#0b0c0d;border:2px solid #8f9396;border-bottom:0;transform-origin:50% 100%;transform:perspective(1400px) rotateX(-82deg);transition:transform .7s cubic-bezier(.3,.7,.2,1)}
+.lid{position:relative;margin:0 4.5%;padding:1.05rem .6rem .7rem;border-radius:1.15rem 1.15rem 0 0;background:#08090a;border:2px solid #a3a8ab;border-bottom:0;box-shadow:inset 0 0 0 1px #000;transform-origin:50% 100%;transform:perspective(1400px) rotateX(-82deg);transition:transform .7s cubic-bezier(.3,.7,.2,1)}
 .gl #laptop.warm{visibility:visible;opacity:.004;transform:none;transition:none}#laptop.warm .lid{transform:perspective(1400px) rotateX(-4deg);transition:none}
 #laptop.on .lid{transform:none;transition-delay:.35s}
-.deck{height:3.4rem;clip-path:polygon(3.4% 0,96.6% 0,100% 82%,100% 100%,0 100%,0 82%);background:linear-gradient(#0000 82%,#5d6164 82%),repeating-linear-gradient(90deg,#0000 0 2.1%,#6f7477 2.1% 2.5%),repeating-linear-gradient(#25292b 0 .55rem,#6f7477 .55rem .7rem)}
+.gl #laptop.quick.on{transition-duration:.38s,0s}#laptop.quick.on .lid{transition-duration:.34s;transition-delay:.14s}
+.lid::before{content:"";position:absolute;top:.4rem;left:50%;width:.32rem;height:.32rem;margin-left:-.16rem;border-radius:50%;background:#1d2a33;box-shadow:0 0 0 1px #2b3033}
+.deck{position:relative;height:1.25rem;border-radius:.2rem .2rem 1.1rem 1.1rem/.2rem .2rem .95rem .95rem;background:linear-gradient(90deg,#0006,#0000 3% 97%,#0006),linear-gradient(#e3e6e7,#b4b9bc 16%,#9a9fa2 55%,#55595c);box-shadow:0 1.1rem 1.6rem -.5rem #000c}
+.deck::before{content:"";position:absolute;top:0;left:50%;width:15%;height:.42rem;margin-left:-7.5%;border-radius:0 0 .5rem .5rem;background:linear-gradient(90deg,#63686b,#8f9497 18% 82%,#63686b)}
 .desk{position:relative;display:grid;grid-template:auto auto 1fr auto/1fr 15.5rem;gap:.55rem .9rem;height:26.5rem;padding:.8rem 1rem;border-radius:.5rem;background:#1b1e20;color:#f4f2ec;line-height:1.3;overflow:hidden}
 .desk .who{grid-column:1/-1;margin:0}
 #lnow{grid-column:1/-1;padding:.45rem .8rem;border-radius:.6rem;background:#7a5b00;font-weight:600;font-size:1.15rem;transition:background-color .3s}
@@ -173,38 +230,41 @@ dialog h3{margin-top:.6rem}
 #files li{display:flex;justify-content:space-between;gap:.5rem;padding:.1rem 0;white-space:nowrap}
 #files .junk{color:#e0b94a}#files .gone{opacity:.28;text-decoration:line-through}
 #files .stop{margin:.15rem 0;padding:.2rem .5rem;border-radius:.4rem;background:#a81e1e;font-weight:600}
-#clean{grid-area:4/2/5/3;padding:.6rem;border:0;border-radius:.6rem;background:var(--sun);color:var(--onsun);font:600 1.1rem S,sans-serif;cursor:pointer}
-#clean:hover{background:var(--sun2)}#clean:disabled{background:#34383b;color:#c9c9c4;cursor:default}
-#laptop.on :is(#clean,#ldone.on button){pointer-events:auto}
+:is(#clean,#after){grid-area:4/2/5/3;padding:.6rem;border:0;border-radius:.6rem;background:var(--sun);color:var(--onsun);font:600 1.1rem S,sans-serif;cursor:pointer}
+:is(#clean,#after):hover{background:var(--sun2)}#clean:disabled{background:#34383b;color:#c9c9c4;cursor:default}
+#laptop.on :is(#clean,#after,#ldone.on button){pointer-events:auto}
 #ldone{position:absolute;left:1rem;right:17.4rem;bottom:.8rem;padding:1rem;border-radius:1rem;background:#14703d;text-align:center;visibility:hidden;opacity:0;transform:scale(.8);transition:opacity .25s,transform .45s cubic-bezier(.2,1.3,.4,1),visibility 0s .45s}
 #ldone.on{visibility:visible;opacity:1;transform:none;transition-delay:0s}
-#ldone b{font:900 3.4rem/.9 X,Impact,sans-serif;text-transform:uppercase}#ldone p{margin:.3rem 0 .4rem;font-size:1.15rem}#ldone button{border:0;background:none;font-family:inherit;font-size:1.05rem;text-decoration:underline;text-underline-offset:.2em;cursor:pointer;color:#fff;font-weight:600}
-#log .on::before{content:"\2713"}
+#ldone b{font:900 3.4rem/.9 X,Impact,sans-serif;text-transform:uppercase}#ldone p{margin:.3rem 0 .4rem;font-size:1.15rem}#ldone button{padding:.55rem 1rem;border:0;border-radius:.6rem;background:var(--sun);color:var(--onsun);font:600 1.05rem S,sans-serif;cursor:pointer}#ldone button:hover{background:var(--sun2)}
 .gl #calls.all::before{background:linear-gradient(90deg,#0000 57%,rgb(var(--haze)/.93) 62%)}
-.gl.still #years .lead{bottom:calc(5vh + 7.4rem)}
+.gl.still #years .lead{bottom:auto;top:calc(12vh + 9vw)}
 @media (max-aspect-ratio:1/1){
   .gl header>a{display:none}
   .gl #calls>div{width:auto;right:1.2rem;bottom:3vh}.gl #calls::before{background:linear-gradient(rgb(var(--haze)/.92) 26%,#0000 36%),linear-gradient(#0000 50%,rgb(var(--haze)/.93) 66%)}.gl #calls p{font-size:1.05rem;margin:.3rem 0 .8rem}
   .gl #board{left:1.2rem;right:1.2rem;bottom:auto;top:4.6rem;width:auto}#board li{padding:.2rem 0;font-size:1rem}
   .gl #calls.all>div{left:1.2rem;bottom:2vh}.gl #calls.all p{font-size:.85rem;margin:0 0 .3rem;line-height:1.25}.gl #calls.all h3{font-size:1.15rem}.gl #calls.all small{display:none}
-  .gl #years h2{font-size:27vw}.gl #centre .more{max-width:calc(100vw - 2.4rem)}.gl #centre h2{font-size:20vw}.gl #centre .lead{top:calc(10vh + 19vw);bottom:auto}.gl #centre .more{top:calc(10vh + 19vw + 3.9rem)}
+  .gl #years h2{font-size:27vw}.gl #centre .more{max-width:calc(100vw - 2.4rem)}.gl #centre h2{font-size:20vw}.gl #centre .lead{top:calc(10vh + 19vw);bottom:auto}.gl #centre .lead{font-size:1.2rem}.gl #centre .more{top:calc(10vh + 19vw + 5.1rem);font-size:1rem}
+  .gl #built h2{font-size:15vw;top:4.2rem}.gl #built .lead{top:auto;bottom:4.6rem;max-width:none;font-size:1.15rem}.gl #built .more{top:auto;bottom:1.1rem;max-width:none;font-size:0}.gl #built #toyears{margin:0;padding:.45rem 1rem;font-size:1.1rem}
+  .gl #built::before{background:linear-gradient(rgb(var(--haze)/.95) 12%,#0000 17%),linear-gradient(#0000 85%,rgb(var(--haze)/.95) 88%)}
+  .gl #apps{top:auto;bottom:0;left:0;width:100%;max-height:82vh;display:flex;align-items:flex-end}.gl #apps article.on{width:100%;max-height:82vh;border-radius:16px 16px 0 0;font-size:1rem}
+  .gl #apps dl{grid-template-columns:1fr;gap:0}.gl #apps dt{margin-top:.5rem}.flow{flex-wrap:wrap}
   .gl #contact{inset:auto 0 0;padding:4rem 1.2rem 2vh;background:linear-gradient(#0000,rgb(var(--haze)/.94) 28%)}.acts{gap:.5rem}.acts a{padding:.5rem .9rem}
   .gl #storage :is(.lead,.more),.gl #contained :is(.lead,.more){max-width:92vw}
-  header nav{gap:.3rem;flex:1;justify-content:space-between;font-size:.92rem}
-  .gl #laptop{right:2vw;width:96vw}
-  .lid{padding:.45rem .45rem .6rem}
+  header{padding-inline:.9rem}header nav{gap:.2rem;flex:1;justify-content:space-between;font-size:min(.86rem,3.4vw)}
+  .gl #laptop{right:2vw;width:96vw;bottom:.8rem}
+  .lid{margin:0 2.5%;padding:.75rem .4rem .5rem}.lid::before{top:.25rem}
   .desk{grid-template:auto auto auto 1fr auto/1fr;height:41vh;gap:.35rem;padding:.5rem .7rem}
   .desk .who{font-size:1.1rem}#lnow{font-size:1rem;padding:.3rem .6rem}
   #files{grid-area:3/1/4/2;font-size:.9rem;max-height:7.6rem}#files ul{columns:2;column-gap:1rem}#files li{padding:0;break-inside:avoid;overflow:hidden}
-  #lterm{grid-area:4/1/5/2;font-size:.78rem}#clean{grid-area:5/1/6/2;padding:.45rem}
+  #lterm{grid-area:4/1/5/2;font-size:.78rem}:is(#clean,#after){grid-area:5/1/6/2;padding:.45rem}
   #ldone{left:.7rem;right:.7rem;bottom:.5rem;padding:.7rem}#ldone b{font-size:2.6rem}
-  .deck{height:1.6rem}
+  .deck{height:.8rem}.deck::before{height:.28rem}
   .gl .intro{bottom:calc(3.2vh + 3.6rem)}
   .gl .pillars{display:grid;grid-template-columns:auto auto;gap:0 1.6rem;justify-content:start;margin:.5rem 0 .3rem}
   .gl #network h2,.gl .late h2{top:10vh;font-size:27vw}
   .gl .late .lead{top:calc(10vh + 24vw);bottom:auto}
   .gl .late .more{top:calc(10vh + 24vw + 2.4rem);bottom:auto}
-  .gl #contained h2{font-size:21vw}.gl #contained .lead{top:calc(10vh + 19vw);bottom:auto}.gl #contained .more{top:calc(10vh + 19vw + 3.9rem)}
+  .gl #contained h2{font-size:21vw}.gl #contained .lead{top:calc(10vh + 19vw);bottom:auto}.gl #contained .lead{font-size:1.15rem}.gl #contained .more{top:calc(10vh + 19vw + 4.9rem);font-size:1rem}
   #laptop.hit ul{columns:1}#laptop.hit #files>p{display:none}
   .gl .late::before{background:linear-gradient(rgb(var(--haze)/.96) 34%,#0000 48%)}
   #term{height:11.6rem}
@@ -215,11 +275,34 @@ dialog h3{margin-top:.6rem}
   .gl:has(#phone.up) .pillars{grid-template-columns:repeat(4,auto);gap:0 .9rem;margin:.2rem 0 0;font-size:1.35rem}
   .gl:has(#phone.up) .own{display:none}.gl:has(#phone.up) .go{visibility:hidden}
   .gl #calls.all::before{background:linear-gradient(#0000 44%,rgb(var(--haze)/.94) 54%)}
-  .gl.still #years .more{top:auto;bottom:4vh;max-width:calc(100vw - 2.4rem)}
+  .gl #job{display:block;position:fixed;z-index:2;inset:auto 0 0;padding:4rem 1.2rem 5vh;background:linear-gradient(#0000,rgb(var(--haze)/.94) 32%);pointer-events:none;opacity:0;transition:opacity .25s}.gl #job.on{opacity:1}
+  #job :is(b,span){display:block;font-size:1.15rem;line-height:1.4;color:var(--dim)}#job b{font-size:1.4rem;line-height:1.2;color:var(--ink);margin-bottom:.3rem}
+  .gl #years .lead{top:calc(10vh + 24vw);font-size:1.15rem;max-width:none}.gl #taught{top:calc(10vh + 24vw + 1.9rem);left:1.2rem;right:1.2rem;max-width:none;font-size:clamp(.86rem,3.9vw,1rem)}.gl #taught :is(p,span){display:none}.gl #taught b{display:inline}.gl #taught li{margin-top:.15rem}
+  .gl.still #years .lead{top:calc(10vh + 24vw)}.gl.still #years .more{top:auto;bottom:4vh;max-width:calc(100vw - 2.4rem)}
   .gl #phone.dock{transform:translateY(37%)}
   .gl #phone.ring{transform:translateY(58%)}
   .gl .lead{bottom:calc(5vh + 4.5rem)}
   #port span{left:50%;top:calc(100% + 16px);translate:-50%}
-  dialog{inset:auto 0 0;margin:0;width:100%;max-width:none;max-height:62vh;border-radius:16px 16px 0 0;transform:translateY(40px);padding:1.3rem}
+  dialog{inset:auto 0 0;margin:0;width:100%;max-width:none;max-height:94vh;border-radius:16px 16px 0 0;transform:translateY(40px);padding:1.3rem}
+  #cli{inset:3.4rem .7rem auto;width:auto;background:rgb(1 10 6/.8)}#cli pre{font-size:.9rem;padding:.5rem .8rem}#run{margin-top:.3rem;padding:.6rem}#tool h3{margin-top:.2rem}#tool .fake{margin-bottom:.4rem}
 }
+/* on a small phone the terminal lies over the panel title, which must not show through */
+@media (max-aspect-ratio:1/1) and (max-height:760px){#cli{background:rgb(1 10 6/.96)}}
 @media (prefers-reduced-motion:reduce){*,*::after{animation:none!important}dialog,.gl #phone,#done,#next,#laptop,.lid,#ldone,.msg{transition:none!important}}
+.gl.still #years .more{background:#050706e0;box-shadow:0 0 0 .8rem #050706e0}
+/* the message hidden in the rain, and the fall through it */
+#hatch{display:none}
+.gl #years #hatch{display:flex;flex-direction:column;justify-content:space-between;align-items:center;left:50%;top:13vh;width:max(3vw,1.7rem);height:70vh;margin-left:calc(max(3vw,1.7rem)/-2);padding:0;border:0;background:none;isolation:isolate;color:#3cf0a6;font:700 2.75vh/1 Consolas,Menlo,"Yu Gothic UI","Hiragino Sans",monospace;text-shadow:0 0 .5em #010302,0 0 .2em #010302;cursor:pointer;pointer-events:auto;opacity:0;visibility:hidden}
+#hatch::before{content:"";position:absolute;z-index:-1;inset:-1vh 12%;background:#010604b8;filter:blur(.5rem)}
+#hatch i{font-style:normal;width:1em;text-align:center}
+#hatch:focus-visible{outline:2px solid #2bd992;outline-offset:4px}
+.falling{cursor:none}.falling :is(header,#hatch){opacity:0!important;pointer-events:none;transition:opacity .4s}.falling #contact{opacity:0!important}.falling #job{background:none}
+body:not(.falling) #contact{transition:none}
+@media (orientation:portrait){.gl #years #hatch{flex-direction:row;left:6vw;width:88vw;height:2.75rem;margin:0;font-size:4.9vw}.gl.still #years #hatch{top:27.5vh}}
+@media (orientation:portrait) and (max-height:760px){.gl.still #years #hatch{display:none}} /* the job list needs all the room */
+@media (max-width:500px){nav a[href="#top"]{display:none}} /* no room for it here; Contact has a way back to the start */
+@media (orientation:landscape) and (max-height:480px){header{padding-block:.35rem}.gl:not(.still) #taught{top:41vh;font-size:.86rem}#taught :is(p,span){display:none}#taught b{display:inline}#taught li{margin-top:.2rem}} /* a phone held sideways */
+@media (orientation:landscape) and (max-width:900px){header{font-size:.88rem;white-space:nowrap}nav{gap:min(1.6rem,1.9vw)}}
+@media (orientation:landscape) and (max-height:480px){.gl #laptop{width:55vw;bottom:.5rem}.lid{padding:.7rem .4rem .4rem}.lid::before{top:.2rem}.deck{height:.7rem}.desk{height:calc(100vh - 5.4rem);grid-template-columns:1fr 12rem;gap:.3rem .7rem;padding:.4rem .7rem;font-size:.8rem}#lterm{font-size:.7rem}#files{font-size:.8rem}#files li{padding:0}#lnow{padding:.2rem .6rem;font-size:.86rem}}
+@media (orientation:landscape) and (max-height:480px){#ldone{left:4%;right:4%;width:auto;max-width:none;margin:0;padding:.7rem 1rem;top:50%;bottom:auto}#ldone b{font-size:1.7rem}#ldone p{margin:.1rem 0 .5rem;font-size:.95rem}#ldone button{width:100%;padding:.5rem;font-size:.95rem}.gl #storage .lead,.gl #contained .lead{bottom:auto;top:44vh;font-size:1rem}.gl #storage .more,.gl #contained .more{font-size:.82rem;line-height:1.4}}
+@media (orientation:landscape){.gl #contained h2{font-size:min(10.6vw,24vh)}}@media (orientation:landscape) and (max-height:480px){.gl #contained h2{font-size:9.4vw}} /* clear of the laptop */
